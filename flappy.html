@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>白黒フラッピー</title>
+<style>
+:root{--bg:#e8e8e8;--fg:#111;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a1a;--fg:#e8e8e8}}
+:root[data-theme="dark"]{--bg:#1a1a1a;--fg:#e8e8e8}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{background:#000;border:4px solid #fff;outline:2px solid #000;width:min(90vw,calc((100vh - 120px)*2/3),360px);aspect-ratio:2/3;image-rendering:pixelated;display:block}
+p{font-size:13px;margin:12px 0 0;opacity:.75}
+</style>
+</head>
+<body>
+<canvas id="c" width="320" height="480"></canvas>
+<p>スペース / クリック / タップで羽ばたく</p>
+<script>
+(function(){
+var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+var W=320,H=480,GROUND=24,BS=16,PW=44,GAP=124,SPACING=180,SPEED=2.2;
+var DIG={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001001001001",8:"111101111101111",9:"111101111001111"};
+var state='ready',bird,pipes,score,best=0,tick=0,flash=0;
+try{best=parseInt(localStorage.getItem('flappyMonoBest'))||0}catch(e){}
+function reset(){bird={x:80,y:H/2-BS/2-30,vy:0};pipes=[];score=0;tick=0;
+ for(var i=0;i<3;i++)addPipe(W+60+i*SPACING);}
+function addPipe(x){var top=50+Math.random()*(H-GROUND-GAP-100);pipes.push({x:x,top:top,passed:false});}
+function flap(){
+ if(state==='ready'){state='play';bird.vy=-6.6;}
+ else if(state==='play'){bird.vy=-6.6;}
+ else if(state==='over'&&flash<=0){reset();state='ready';}
+}
+function die(){state='over';flash=30;
+ if(score>best){best=score;try{localStorage.setItem('flappyMonoBest',best)}catch(e){}}}
+function step(){
+ tick++;
+ if(flash>0)flash--;
+ if(state==='ready'){bird.y=H/2-BS/2-30+Math.sin(tick/8)*6;return;}
+ if(state!=='play')return;
+ bird.vy+=0.38;if(bird.vy>9)bird.vy=9;
+ bird.y+=bird.vy;
+ pipes.forEach(function(p){p.x-=SPEED;
+  if(!p.passed&&p.x+PW<bird.x){p.passed=true;score++;}});
+ if(pipes[0].x+PW<0){pipes.shift();addPipe(pipes[pipes.length-1].x+SPACING);}
+ if(bird.y<0){bird.y=0;bird.vy=0;}
+ if(bird.y+BS>H-GROUND){bird.y=H-GROUND-BS;die();return;}
+ for(var i=0;i<pipes.length;i++){var p=pipes[i];
+  if(bird.x+BS>p.x&&bird.x<p.x+PW){
+   if(bird.y<p.top||bird.y+BS>p.top+GAP){die();return;}}}
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+function drawNum(n,cx,y,s,c){
+ var str=String(n),w=str.length*4*s-s,x=Math.round(cx-w/2);
+ for(var i=0;i<str.length;i++){var g=DIG[str[i]];
+  for(var k=0;k<15;k++)if(g[k]==='1')rect(x+i*4*s+(k%3)*s,y+Math.floor(k/3)*s,s,s,c);}
+}
+function draw(){
+ rect(0,0,W,H,'#000');
+ // 背景の点
+ for(var i=0;i<14;i++){var bx=((i*97-tick*0.5*(1+i%3))%W+W)%W;rect(bx,40+i*29%260,2,2,'#333');}
+ // パイプ（四角のブロックの積み重ね）
+ pipes.forEach(function(p){
+  rect(p.x,0,PW,p.top,'#fff');rect(p.x+6,0,PW-12,p.top-6,'#000');
+  rect(p.x,p.top+GAP,PW,H,'#fff');rect(p.x+6,p.top+GAP+6,PW-12,H,'#000');
+  rect(p.x-4,p.top-12,PW+8,12,'#fff');
+  rect(p.x-4,p.top+GAP,PW+8,12,'#fff');
+ });
+ // 地面（市松模様）
+ rect(0,H-GROUND,W,GROUND,'#fff');
+ var off=state==='play'?(tick*SPEED)%16:0;
+ for(var gx=-16;gx<W+16;gx+=16){rect(gx-off,H-GROUND+4,8,8,'#000');rect(gx-off+8,H-GROUND+12,8,8,'#000');}
+ // 鳥（白い四角＋黒い目の四角）
+ var bx=bird.x,by=bird.y;
+ rect(bx,by,BS,BS,'#fff');
+ rect(bx+9,by+3,4,4,'#000');
+ rect(bx+BS,by+6,5,4,'#fff');
+ var wy=(state==='play'&&bird.vy<0)||(tick%16<8)?by+8:by+4;
+ rect(bx+2,wy,7,4,'#000');
+ // スコア
+ if(state!=='over'||flash>0||true){
+  var show=state==='over'?null:score;
+  if(show!==null)drawNum(show,W/2,30,5,'#fff');
+ }
+ if(state==='ready'){
+  if(tick%60<40)rect(W/2-6,H/2+60,12,12,'#fff');
+ }
+ if(state==='over'){
+  rect(40,150,W-80,150,'#000');
+  rect(40,150,W-80,4,'#fff');rect(40,296,W-80,4,'#fff');
+  rect(40,150,4,150,'#fff');rect(W-44,150,4,150,'#fff');
+  drawNum(score,W/2,175,6,'#fff');
+  rect(W/2-30,222,60,2,'#555');
+  rect(W/2-34,236,8,8,'#fff');rect(W/2-30,240,0,0,'#fff');
+  drawNum(best,W/2+8,234,3,'#fff');
+  if(flash<=0&&tick%60<40)rect(W/2-6,268,12,12,'#fff');
+  if(flash>0)rect(0,0,W,H,'rgba(255,255,255,'+(flash/30*0.8)+')');
+ }
+}
+var last=performance.now(),acc=0,DT=1000/60;
+function loop(t){
+ acc+=Math.min(t-last,100);last=t;
+ while(acc>=DT){step();acc-=DT;}
+ draw();requestAnimationFrame(loop);
+}
+reset();requestAnimationFrame(loop);
+window.addEventListener('keydown',function(e){
+ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='Enter'){e.preventDefault();if(!e.repeat)flap();}});
+cv.addEventListener('pointerdown',function(e){e.preventDefault();flap();});
+})();
+</script>
+</body>
+</html>
