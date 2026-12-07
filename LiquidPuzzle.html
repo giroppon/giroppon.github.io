@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>リキッドパズル</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0b0d12;--fg:#e8eaf0;--mut:#8b91a0;--btn:#232834;--glass:rgba(255,255,255,.07)}
+*{box-sizing:border-box}
+html,body{margin:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 12px 32px}
+h1{font-size:1.2rem;margin:4px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:8px}
+button,select{background:var(--btn);color:var(--fg);border:1px solid #394055;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+label{font-size:.9rem;color:var(--mut);display:flex;align-items:center;gap:4px}
+#info{color:var(--mut);font-size:.9rem;min-height:1.4em;margin:4px 0 14px;text-align:center}
+#board{display:grid;justify-content:center;gap:34px 12px;padding-top:30px}
+.tube{width:46px;height:176px;position:relative;cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.tube.sel{transform:translateY(-22px)}
+.tube.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.glass{position:absolute;inset:8px 0 0 0;border:2px solid rgba(255,255,255,.55);border-top:none;border-radius:0 0 22px 22px;background:var(--glass);display:flex;flex-direction:column-reverse;overflow:hidden;padding:0}
+.lip{position:absolute;top:0;left:-4px;right:-4px;height:10px;border-radius:6px;background:transparent;border:2px solid #9aa0aa}
+.seg{height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.tube.done .glass{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.5)}
+.nosym .seg{font-size:0}
+#win{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:5}
+#win div{background:#1a1f2b;border:1px solid #394055;border-radius:14px;padding:28px 32px;text-align:center}
+#win h2{margin:0 0 14px}
+</style>
+</head>
+<body>
+<h1>リキッドパズル</h1>
+<div class="bar">
+  <select id="lv"><option value="4">かんたん(4色)</option><option value="6" selected>ふつう(6色)</option><option value="8">むずかしい(8色)</option></select>
+  <button id="new">新しいゲーム</button>
+  <button id="rs">リスタート</button>
+  <button id="un">1手戻す</button>
+  <label><input type="checkbox" id="sym" checked>記号を表示</label>
+</div>
+<div id="info"></div>
+<div id="board"></div>
+<div id="win"><div><h2>クリア!</h2><p id="wm"></p><button id="nx">次のゲーム</button></div></div>
+
+<script>
+const CAP=4;
+// 色覚多様性に配慮した配色(Okabe-Ito系)+ 記号で二重に識別
+const COLORS=[
+  {c:'#E69F00',s:'●'},{c:'#56B4E9',s:'▲'},{c:'#009E73',s:'■'},{c:'#F0E442',s:'◆'},
+  {c:'#0072B2',s:'★'},{c:'#D55E00',s:'✚'},{c:'#CC79A7',s:'▼'},{c:'#C8C8C8',s:'♥'}
+];
+let tubes=[],start=[],hist=[],sel=-1,moves=0,over=false;
+const $=id=>document.getElementById(id);
+const copy=t=>t.map(a=>a.slice());
+
+function topBlock(t){
+  if(!t.length)return 0;
+  let c=t[t.length-1],n=0;
+  for(let i=t.length-1;i>=0&&t[i]===c;i--)n++;
+  return n;
+}
+function canMove(ts,i,j){
+  if(i===j||!ts[i].length)return false;
+  const n=topBlock(ts[i]),c=ts[i][ts[i].length-1],d=ts[j];
+  if(CAP-d.length<n)return false;                 // 空きマスが足りない
+  if(d.length&&d[d.length-1]!==c)return false;     // 色が違う
+  return true;
+}
+function doMove(ts,i,j){
+  const n=topBlock(ts[i]);
+  for(let k=0;k<n;k++)ts[j].push(ts[i].pop());
+}
+function solved(ts){
+  return ts.every(t=>t.length===0||(t.length===CAP&&t.every(x=>x===t[0])));
+}
+
+// ソルバー(クリア可能な盤面だけを出題するため)
+function solvable(init,limit=40000){
+  const seen=new Set();let nodes=0;
+  function key(ts){return ts.map(t=>t.join('')).sort().join('|')}
+  function dfs(ts){
+    if(solved(ts))return true;
+    if(++nodes>limit)return false;
+    const k=key(ts);if(seen.has(k))return false;seen.add(k);
+    for(let i=0;i<ts.length;i++){
+      if(!ts[i].length)continue;
+      const uniform=ts[i].every(x=>x===ts[i][0]);
+      for(let j=0;j<ts.length;j++){
+        if(!canMove(ts,i,j))continue;
+        if(uniform&&!ts[j].length)continue;        // 無意味な移動
+        const nt=copy(ts);doMove(nt,i,j);
+        if(dfs(nt))return true;
+        if(nodes>limit)return false;
+      }
+    }
+    return false;
+  }
+  return dfs(copy(init));
+}
+function generate(n){
+  for(let tries=0;tries<60;tries++){
+    const pool=[];
+    for(let c=0;c<n;c++)for(let k=0;k<CAP;k++)pool.push(c);
+    for(let i=pool.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[pool[i],pool[r]]=[pool[r],pool[i]]}
+    const ts=[];
+    for(let i=0;i<n;i++)ts.push(pool.slice(i*CAP,(i+1)*CAP));
+    ts.push([],[]);
+    if(ts.some(t=>t.length&&t.every(x=>x===t[0])))continue;
+    if(solvable(ts))return ts;
+  }
+  return null;
+}
+
+function render(){
+  const b=$('board');b.innerHTML='';
+  b.className=$('sym').checked?'':'nosym';
+  b.style.gridTemplateColumns=`repeat(${Math.ceil(tubes.length/2)},46px)`;
+  tubes.forEach((t,i)=>{
+    const el=document.createElement('div');
+    el.className='tube'+(i===sel?' sel':'')+(t.length===CAP&&t.every(x=>x===t[0])?' done':'');
+    el.dataset.i=i;
+    const g=document.createElement('div');g.className='glass';
+    t.forEach(ci=>{
+      const s=document.createElement('div');s.className='seg';
+      s.style.background=COLORS[ci].c;s.textContent=COLORS[ci].s;g.appendChild(s);
+    });
+    const lip=document.createElement('div');lip.className='lip';
+    el.append(g,lip);
+    el.onclick=()=>tap(i);
+    b.appendChild(el);
+  });
+  $('un').disabled=!hist.length;
+  $('info').textContent=over?'':`手数:${moves}`+(sel>=0?'  ― 移す先の瓶を選んでください':'  ― 動かす瓶を選んでください');
+}
+function shake(i){
+  const el=$('board').children[i];
+  if(!el)return;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),300);
+}
+function tap(i){
+  if(over)return;
+  if(sel<0){
+    if(!tubes[i].length){shake(i);return}
+    sel=i;render();return;
+  }
+  if(sel===i){sel=-1;render();return}
+  if(!canMove(tubes,sel,i)){
+    const a=sel;sel=-1;render();shake(i);
+    const n=topBlock(tubes[a]);
+    $('info').textContent=n>1?`${n}マス分あるので、${n}マス以上空いている同色/空の瓶にだけ移せます`:'同じ色の上か、空き瓶にだけ移せます';
+    return;
+  }
+  hist.push(copy(tubes));
+  doMove(tubes,sel,i);moves++;sel=-1;render();
+  if(solved(tubes)){over=true;$('info').textContent='';$('wm').textContent=`${moves}手でクリアしました`;$('win').style.display='flex'}
+}
+function newGame(){
+  const n=+$('lv').value;
+  $('info').textContent='盤面を作成中…';
+  setTimeout(()=>{
+    const g=generate(n);
+    if(!g){$('info').textContent='作成に失敗しました。もう一度お試しください';return}
+    start=copy(g);reset();
+  },30);
+}
+function reset(){
+  tubes=copy(start);hist=[];sel=-1;moves=0;over=false;$('win').style.display='none';render();
+}
+$('new').onclick=newGame;
+$('nx').onclick=newGame;
+$('rs').onclick=reset;
+$('lv').onchange=newGame;
+$('sym').onchange=render;
+$('un').onclick=()=>{if(!hist.length||over)return;tubes=hist.pop();moves=Math.max(0,moves-1);sel=-1;render()};
+['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+let lastTouch=0;
+document.addEventListener('touchend',ev=>{const t=Date.now();if(t-lastTouch<350)ev.preventDefault();lastTouch=t},{passive:false});
+newGame();
+</script>
+</body>
+</html>
