@@ -22,7 +22,7 @@ canvas{display:block}
 .dbg{border:1px dashed var(--fg);padding:4px 6px}
 .dbg b{display:block;font-size:11px;letter-spacing:1px}
 button{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--fg);border-radius:6px;padding:6px 0}
-#pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:6px;justify-content:center;padding:6px 0 14px}
+#pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:22px;justify-content:center;padding:8px 0 20px}
 .k{display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid var(--fg);border-radius:12px;background:var(--bg);color:var(--fg)}
 .k.on{background:var(--fg);color:var(--bg)}
 .k i{display:block;width:26px;height:26px;border:3px solid currentColor;border-radius:50%}
@@ -34,7 +34,8 @@ button{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--
   <canvas id="board"></canvas>
   <div id="side">
     <canvas id="next" width="72" height="72" style="width:72px;height:72px"></canvas>
-    <div class="dbg"><b>DEBUG</b>LINES <span id="sl">0</span><br>SPEED x<span id="ss">1.00</span><br>DROP <span id="sd">800</span>ms</div>
+    <div class="dbg" style="border-style:solid"><b>SCORE</b><span id="sc" style="font-size:20px">0</span></div>
+    <div class="dbg"><b>DEBUG</b>CLEARS <span id="sk">0</span><br>LINES <span id="sl">0</span><br>SPEED x<span id="ss">1.00</span><br>DROP <span id="sd">800</span>ms</div>
     <button id="theme">WHITE / BLACK</button>
   </div>
 </div>
@@ -85,7 +86,7 @@ function fit(){
 window.addEventListener('resize',fit);
 
 /* ---- game state ---- */
-var board,cur,nxt,bag=[],lines,interval,acc,last,over,soft;
+var board,cur,nxt,bag=[],lines,clears,score,msg,interval,acc,last,over,soft,softT,dHeld=false;
 function rnd(){if(!bag.length){bag=Object.keys(SH);for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bag[i];bag[i]=bag[j];bag[j]=t}}return bag.pop()}
 function mk(k){var m=SH[k].map(function(r){return r.slice()});return{m:m,x:Math.floor((W-m.length)/2),y:0}}
 function hit(m,px,py){
@@ -98,7 +99,7 @@ function hit(m,px,py){
 }
 function reset(){
   board=[];for(var i=0;i<H;i++)board.push(new Array(W).fill(0));
-  lines=0;interval=BASE;acc=0;over=false;soft=false;bag=[];
+  lines=0;clears=0;score=0;msg=null;interval=BASE;acc=0;over=false;soft=false;clearTimeout(softT);bag=[];
   nxt=mk(rnd());spawn();stats();
 }
 function spawn(){
@@ -115,10 +116,14 @@ function rotate(){
   if(over)return;
   var n=cur.m.length,r=[];
   for(var i=0;i<n;i++){r.push([]);for(var j=0;j<n;j++)r[i].push(cur.m[n-1-j][i])}
-  var ks=[0,-1,1,-2,2];
-  for(var k=0;k<ks.length;k++){
-    if(!hit(r,cur.x+ks[k],cur.y)){cur.m=r;cur.x+=ks[k];draw();return}
+  var ks=[0,-1,1,-2,2],ys=[0,-1,-2];
+  for(var b=0;b<ys.length;b++)for(var k=0;k<ks.length;k++){
+    if(!hit(r,cur.x+ks[k],cur.y+ys[b])){cur.m=r;cur.x+=ks[k];cur.y+=ys[b];draw();return}
   }
+  /* forced rotation: always rotates, stays inside the walls, may overlap */
+  var mn=n,mx=-1,my=-1;
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++)if(r[i][j]){if(j<mn)mn=j;if(j>mx)mx=j;if(i>my)my=i}
+  cur.m=r;cur.x=Math.min(Math.max(cur.x,-mn),W-1-mx);cur.y=Math.min(cur.y,H-1-my);draw();
 }
 function lock(){
   for(var i=0;i<cur.m.length;i++)for(var j=0;j<cur.m.length;j++)if(cur.m[i][j]){
@@ -129,12 +134,23 @@ function lock(){
   for(var y=H-1;y>=0;y--){
     if(board[y].every(function(v){return v})){board.splice(y,1);board.unshift(new Array(W).fill(0));n++;y++}
   }
-  if(n){lines+=n;interval=Math.max(40,BASE*Math.pow(0.93,lines));stats()}
+  if(n){
+    lines+=n;clears++;
+    interval=Math.max(BASE/6.5,BASE*Math.pow(0.93,clears));
+    var empty=board.every(function(row){return row.every(function(v){return !v})});
+    score+=(empty?[900,1500,2300,2800]:[100,300,500,800])[n-1];
+    var ms=[];if(n===4)ms.push('TETRIS!');if(empty)ms.push('ALL CLEAR!');
+    if(ms.length)msg={t:ms,until:performance.now()+1500};
+    stats();
+  }
+  soft=false;clearTimeout(softT);if(dHeld)arm();
   acc=0;
   if(!over)spawn();
 }
 function hardDrop(){if(over)return;while(move(0,1)){}lock();draw()}
 function stats(){
+  document.getElementById('sc').textContent=score;
+  document.getElementById('sk').textContent=clears;
   document.getElementById('sl').textContent=lines;
   document.getElementById('ss').textContent=(BASE/interval).toFixed(2);
   document.getElementById('sd').textContent=Math.round(interval);
@@ -148,7 +164,23 @@ function draw(){
   if(!board)return;
   g.fillStyle=fg;
   for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(board[y][x])block(g,x,y,cell);
-  if(cur&&!over)for(var i=0;i<cur.m.length;i++)for(var j=0;j<cur.m.length;j++)if(cur.m[i][j]&&cur.y+i>=0)block(g,cur.x+j,cur.y+i,cell);
+  if(cur&&!over){
+    var gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;
+    if(gy!==cur.y){
+      g.strokeStyle=fg;g.lineWidth=1.5;
+      for(var i=0;i<cur.m.length;i++)for(var j=0;j<cur.m.length;j++)if(cur.m[i][j]&&gy+i>=0)g.strokeRect((cur.x+j)*cell+2,(gy+i)*cell+2,cell-4,cell-4);
+    }
+    g.fillStyle=fg;
+    for(var i=0;i<cur.m.length;i++)for(var j=0;j<cur.m.length;j++)if(cur.m[i][j]&&cur.y+i>=0)block(g,cur.x+j,cur.y+i,cell);
+  }
+  if(msg&&performance.now()<msg.until){
+    g.textAlign='center';g.lineJoin='round';g.font='bold '+Math.floor(cell*1.25)+'px "Courier New",monospace';
+    msg.t.forEach(function(s,k){
+      var yy=cell*H*0.38+k*cell*1.7;
+      g.lineWidth=6;g.strokeStyle=bg;g.strokeText(s,cell*W/2,yy);
+      g.fillStyle=fg;g.fillText(s,cell*W/2,yy);
+    });
+  }
   if(over){
     g.globalAlpha=.8;g.fillStyle=bg;g.fillRect(0,0,cell*W,cell*H);g.globalAlpha=1;
     g.fillStyle=fg;g.textAlign='center';g.font='bold '+Math.floor(cell*1.3)+'px "Courier New",monospace';
@@ -189,7 +221,8 @@ function bind(id,fn,rep,up){
 }
 bind('l',function(){move(-1,0)},true);
 bind('r',function(){move(1,0)},true);
-bind('d',function(){soft=true},false,function(){soft=false});
+function arm(){clearTimeout(softT);softT=setTimeout(function(){soft=true;acc=0},260)}
+bind('d',function(){dHeld=true;arm()},false,function(){dHeld=false;clearTimeout(softT);soft=false});
 bind('u',hardDrop);
 bind('c',rotate);
 bd.addEventListener('pointerdown',function(){if(over){reset();draw()}});
