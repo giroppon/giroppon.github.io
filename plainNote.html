@@ -184,7 +184,7 @@ function vv(){
   if(vt!==lastVt){lastVt=vt;s.setProperty("--vt",vt)}
   if(vh!==lastVhS){lastVhS=vh;s.setProperty("--vh",vh)}
   document.documentElement.classList.toggle("kb",window.innerHeight-v.height>120);
-  if(Math.abs(v.height-lastVh)>1){lastVh=v.height;caretLater()}
+  if(Math.abs(v.height-lastVh)>1){lastVh=v.height;if(Date.now()<tapUntil)caretLater()}
 }
 var lastVh=0,lastVt="",lastVhS="";
 function vvLater(){vv();[60,200,450,800].forEach(function(ms){setTimeout(vv,ms)})}
@@ -356,16 +356,18 @@ function jump(toEnd){
   if(wasRO&&document.activeElement===ed)ed.blur();
   ed.focus({preventScroll:true});
   var n=toEnd?ed.value.length:0;
+  tapUntil=Date.now()+1500;
   function place(){ed.setSelectionRange(n,n);ed.scrollTop=toEnd?ed.scrollHeight:0;ensureCaret()}
   place();vvLater();
-  [60,200,450].forEach(function(ms){setTimeout(function(){if(document.activeElement===ed)place()},ms)});
+  var g=++caretGen;
+  [60,200,450].forEach(function(ms){setTimeout(function(){if(g===caretGen&&document.activeElement===ed)place()},ms)});
 }
 /* カーソルが隠れないよう、文字カウントの上あたりまでスクロール */
 var caretT=null;
-var touching=false,touchT=null;
+var tapUntil=0,caretGen=0;
 function ensureCaret(){
   if($("s-edit").hidden||document.activeElement!==ed)return;
-  if(touching||ed.selectionStart!==ed.selectionEnd)return; /* 範囲選択中・指が触れている間は動かさない */
+  if(ed.selectionStart!==ed.selectionEnd)return; /* 範囲選択中は動かさない */
   var pos=ed.selectionEnd;
   var lh=parseFloat(getComputedStyle(ed).lineHeight)||28;
   var y=yOf(pos),top=y,bottom=y+lh;
@@ -375,21 +377,22 @@ function ensureCaret(){
   else if(top<ed.scrollTop+8){ed.scrollTop=Math.max(0,top-8)}
 }
 function caretLater(){
-  clearTimeout(caretT);
+  var g=++caretGen;
   ensureCaret();
-  [80,250,500].forEach(function(ms){setTimeout(ensureCaret,ms)});
+  [80,250,500,800].forEach(function(ms){setTimeout(function(){if(g===caretGen)ensureCaret()},ms)});
 }
-var selT=null;
-document.addEventListener("selectionchange",function(){
-  if(document.activeElement!==ed)return;
-  clearTimeout(selT);selT=setTimeout(ensureCaret,220);
-});
-ed.addEventListener("focus",caretLater);
-ed.addEventListener("touchstart",function(){touching=true;clearTimeout(touchT)},{passive:true});
-function touchEnd(){clearTimeout(touchT);touchT=setTimeout(function(){touching=false;ensureCaret()},450)}
-ed.addEventListener("touchend",touchEnd,{passive:true});
-ed.addEventListener("touchcancel",touchEnd,{passive:true});
-ed.addEventListener("input",ensureCaret);
+/* タップした時だけカーソルへ寄せる(スクロール中・範囲選択中は何もしない) */
+var tx=0,ty=0,tt=0;
+ed.addEventListener("touchstart",function(e){
+  caretGen++;tapUntil=0; /* 指が触れたら、進行中の自動調整を中止 */
+  var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now();
+},{passive:true});
+ed.addEventListener("touchend",function(e){
+  var t=e.changedTouches[0];
+  if(!t||Math.abs(t.clientX-tx)>10||Math.abs(t.clientY-ty)>10||Date.now()-tt>500)return; /* スクロール・長押しは対象外 */
+  tapUntil=Date.now()+1500;
+  setTimeout(caretLater,30);
+},{passive:true});
 $("b-top").onclick=function(){jump(false)};
 $("b-bot").onclick=function(){jump(true)};
 
