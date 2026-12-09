@@ -21,28 +21,28 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 /* 表示枠：元画面の使用範囲(左1%〜右84.5%)が画面幅いっぱいになるよう 1/0.852 倍に拡大 */
 #vp{--V:min(100vw,calc((100dvh - 400px)*1.14));--W:calc(var(--V)*1.1737);flex:none;width:var(--V);height:calc(var(--W)*.75);overflow:hidden;position:relative}
 #st{width:var(--W);aspect-ratio:4/3;container-type:inline-size;position:absolute;left:0;top:0;background:#000;line-height:1.35}
-.w{position:absolute;border:.7cqw solid var(--g);border-radius:1.2cqw;background:#000;padding:1.4cqw 1.6cqw;white-space:pre;font-size:3.4cqw;
- box-shadow:0 0 0 .9cqw #000}
+.w{position:absolute;border:.55cqw solid var(--g);border-radius:1.2cqw;background:#000;padding:1.4cqw 1.6cqw;white-space:pre;font-size:3.4cqw;
+ box-shadow:0 0 0 .45cqw #000}
 .w div{white-space:nowrap;height:1.35em}
 .t{position:absolute;top:calc(-.675em - .35cqw);left:1.5em;background:#000;padding:0 .3em;white-space:pre;display:flex;align-items:center}
 .t svg{width:1.5em;height:.9em;fill:currentColor}
 #pw{left:1%;top:2.5%;width:83.5%;height:27%;display:grid;grid-template-columns:repeat(4,1fr);padding-top:2.2cqw;z-index:1}
-.pc{position:relative}.pc b{position:absolute;top:-4.4cqw;left:0;background:#000;font-weight:400;padding:0 .2em}
+.pc{position:relative}#pw .pc div{height:1.62em}.pc b{position:absolute;top:-4.4cqw;left:0;background:#000;font-weight:400;padding:0 .2em}
 #fld{position:absolute;left:1%;width:83.5%;top:31%;height:30%;display:flex;gap:3cqw;justify-content:center;align-items:center;font-size:3.4cqw}
 .gp{display:flex;flex-direction:column;align-items:center;gap:1cqw}
 .gp .row{display:flex;gap:1.4cqw}
-.sq{width:9cqw;height:9cqw;border:.6cqw solid var(--g);background:#111;font-size:2.2cqw;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden}
-.sq.d{display:none}.gp.sel .sq{animation:bl .35s steps(2) infinite}.c{display:inline-block;width:1em}
+.sq{width:9cqw;height:9cqw;border:.5cqw solid var(--g);background:#111;font-size:2.2cqw;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden}
+.sq.d{display:none}.c.bk{animation:cb .4s linear infinite}@keyframes cb{0%,66%{opacity:1}67%,100%{opacity:0}}.c{display:inline-block;width:1em}
 @keyframes bl{50%{background:var(--g);color:#000}}
 .sq.fl{animation:fl .45s linear 1}@keyframes fl{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
 #st.sk{animation:sk .4s linear 1}@keyframes sk{0%,100%{transform:none}12%{transform:translate(-.7cqw,.4cqw)}24%{transform:translate(.7cqw,-.4cqw)}36%{transform:translate(-.7cqw,-.4cqw)}48%{transform:translate(.7cqw,.4cqw)}60%{transform:translate(-.5cqw,.3cqw)}72%{transform:translate(.5cqw,-.3cqw)}84%{transform:translate(-.3cqw,.2cqw)}}
 #cl,#ll,#tl,#el,#sl{overflow:hidden;height:auto!important}
-#cw{left:1%;top:62%;width:27%;font-size:3.2cqw;padding-right:1.6cqw}
-#sw{left:1%;top:55cqw;width:33%;font-size:3.2cqw}
-#lw{left:16%;top:62%;width:55%;font-size:3cqw;padding-right:1.6cqw}
-#tw{left:58.7%;top:62%;width:25.8%;font-size:3cqw}
-#ew{left:28.5%;top:62%;width:56%;font-size:3.2cqw}
-#ew.o{left:31.5%;width:53%}
+#cw{left:1.4%;top:62%;width:26.8%;font-size:3.2cqw;padding-right:1.6cqw}
+#sw{left:1.4%;top:66%;width:33.8%;font-size:3.2cqw}
+#sw .t{left:calc(1.6cqw + .7em)}
+#lw{left:15.7%;top:62%;width:54.8%;font-size:3.2cqw;padding-right:1.6cqw}
+#tw{left:57.7%;top:62%;width:26.8%;font-size:3.2cqw}
+#ew{left:29.4%;top:62%;width:55.1%;font-size:3.2cqw}
 #mw{left:1%;top:62%;width:83.5%;height:37%;overflow:hidden;z-index:100000!important}
 /* 十字キー：中央寄せ、■は▼の左隣 */
 #pad{--b:min(22vw,84px);--bh:min(16vw,62px);flex:none;display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(3,var(--bh));gap:2.2vw;justify-content:center;margin:3vh auto 0}
@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #lv button{grid-column:1/5;font:inherit;font-size:14px;height:36px;border:1px solid #fff;background:#000;color:#fff;border-radius:8px}
 </style></head><body>
 <section class="screen">
-<div class="bar"><span class="ttl">DQ3 戦闘シミュレータ</span></div>
+<div class="bar"><span class="ttl"></span></div>
 <div class="main">
 <div id="vp"><div id="st">
 <div class="w" id="pw"></div><div id="fld"></div>
@@ -114,8 +114,8 @@ const waitOk=()=>new Promise(r=>H=k=>{if(k=='ok'){H=null;r()}});
 function choose(box,items,o={}){return new Promise(res=>{
  const win=box.closest('.w');if(win)win.style.zIndex=++ZT; /* 操作中のウィンドウを最前面へ */
  const c=o.cols||1,rows=o.rows||4,per=c*rows,pg=Math.ceil(items.length/per),ar=o.arrow=='toggle'||(o.arrow=='page'&&pg>1);let i=o.start||0,p=0;
- const cur=b=>`<span class="c" style="visibility:${b?'visible':'hidden'}">▶</span>`;
- const hide=()=>box.querySelectorAll('.c').forEach(e=>e.style.visibility='hidden');
+ const cur=b=>`<span class="c${b?' bk':''}" style="visibility:${b?'visible':'hidden'}">▶</span>`;
+ const hide=()=>box.querySelectorAll('.c.bk').forEach(e=>e.classList.remove('bk'));
  const dr=()=>{let h=ar?`<span class="t" style="left:1em">${cur(i<0)}<svg viewBox="0 0 24 14"><rect x="0" y="4.5" width="15" height="5"/><polygon points="13,0 24,7 13,14"/></svg></span>`:'';
   for(let r=0;r<rows;r++){h+=`<div style="display:grid;grid-template-columns:repeat(${c},1fr)">`;for(let k=0;k<c;k++){const x=p*per+k*rows+r;h+=x<items.length?`<span>${cur(x==i)}${items[x]}</span>`:'<span></span>'}h+='</div>'}
   box.innerHTML=h;o.on&&o.on(i)};dr();
@@ -124,34 +124,38 @@ function choose(box,items,o={}){return new Promise(res=>{
   else if(k=='d'){if(i<0)i=p*per;else if(q%rows<rows-1&&i+1<items.length)i++}
   else if(k=='l'){if(i>=0&&c>1&&q>=rows)i-=rows}
   else if(k=='r'){if(i>=0&&c>1&&q<rows&&i+rows<items.length)i+=rows}
-  else if(k=='ok'){if(i<0){if(o.arrow=='toggle'){H=null;return res(-2)}p=(p+1)%pg;i=p*per}else{H=null;hide();return res(i)}}
+  else if(k=='ok'){if(i<0){if(o.arrow=='toggle'){H=null;return res(-2)}p=(p+1)%pg}else{H=null;hide();return res(i)}}
   else if(k=='no'){H=null;return res(-1)}
   dr()}})}
-async function selT(side,tg,base){const over=base.length>1;while(1){const gl=groups();
- show([...base,side=='e'?'ew':'tw']);$('#ew').classList.toggle('o',over);
+async function selT(side,tg,base){let st0=0;const keep=new Set(base);while(1){const gl=groups();
+ show([...keep,side=='e'?'ew':'tw']);
  const items=side=='e'?gl.map(g=>`${g.n} ― ${g.c}ひき`):P.map(p=>p.n);
- const r=await choose($(side=='e'?'#el':'#tl'),items,{rows:side=='e'?items.length:4,arrow:tg?'toggle':'none',on:i=>side=='e'&&i>=0&&gl[i]?draw(gl[i].g):draw()});draw();
- if(r==-2){side=side=='e'?'a':'e';continue}if(r<0)return null;return side=='e'?{side,g:gl[r].g}:{side,a:r}}}
+ const r=await choose($(side=='e'?'#el':'#tl'),items,{rows:side=='e'?items.length:4,arrow:tg?'toggle':'none',start:st0});
+ if(r==-2){keep.add(side=='e'?'ew':'tw');side=side=='e'?'a':'e';st0=-1;continue}if(r<0)return null;return side=='e'?{side,g:gl[r].g}:{side,a:r}}}
+/* サブメニューの枠線を、選んだコマンド行の位置に合わせる(参考映像の重なり方) */
+function placeSub(ci){const st=$('#st'),row=$('#cl').children[ci],sw=$('#sw');if(!row)return;sw.style.display='';
+ const a=st.getBoundingClientRect(),r=row.getBoundingClientRect(),bw=parseFloat(getComputedStyle(sw).borderTopWidth)||0;
+ sw.style.top=((r.top+r.height/2-bw/2-a.top)/a.height*100)+'%';$('#cl').querySelectorAll('.c').forEach(e=>e.style.visibility='hidden')}
 async function input(p){let lc=0;
  while(true){const cm=['たたかう'];if(p.sp.length)cm.push('じゅもん');cm.push('ぼうぎょ','どうぐ');if(p===P[0])cm.push('にげる');
-  show(['cw','ew']);$('#ew').classList.remove('o');$('#cn').textContent=p.n;drawEL();
+  show(['cw','ew']);$('#cn').textContent=p.n;drawEL();
   const ci=await choose($('#cl'),cm,{rows:cm.length,start:Math.min(lc,cm.length-1)});if(ci<0)return -1;lc=ci;const c=cm[ci];
   if(c=='たたかう'){const t=await selT('e',true,['cw']);if(t)return{t:'atk',...t}}
   else if(c=='ぼうぎょ')return{t:'def'};
   else if(c=='にげる')return{t:'run'};
   else if(c=='じゅもん'){
    if(p.st.si){await say(`${p.n}は じゅもんを ふうじられている！`);continue}
-   let list=p.sp,base=['cw','lw'];
+   let list=p.sp,base=['cw','ew','lw'];
    const cats=[['まほうつかい','ま'],['そうりょ','そ'],['ゆうしゃ','ゆ']].filter(x=>p.sp.some(s=>D.sp[s][3]==x[1]));
-   if(p.j=='け'&&cats.length>1){show(['cw','sw','ew']);
-    const q=await choose($('#sl'),cats.map(x=>x[0]),{rows:cats.length});if(q<0)continue;list=p.sp.filter(s=>D.sp[s][3]==cats[q][1]);base=['cw','sw','lw']}
+   if(p.j=='け'&&cats.length>1){placeSub(ci);show(['cw','sw','ew']);
+    const q=await choose($('#sl'),cats.map(x=>x[0]),{rows:cats.length});if(q<0)continue;list=p.sp.filter(s=>D.sp[s][3]==cats[q][1]);base=['cw','ew','sw','lw']}
    show(base);const s=await choose($('#ll'),list,{cols:2,arrow:'page'});if(s<0)continue;const name=list[s],sp=D.sp[name];
    if(FIELD.has(name)){await say('ここでは つかえない！');continue}
    if(p.mp<sp[0]){await say('ＭＰが たりない！');continue}
    const rg=sp[1];if(rg=='自分'||/全/.test(rg)||!/^[敵味]/.test(rg))return{t:'sp',s:name};
    const t=await selT(rg[0]=='敵'?'e':'a',true,base);if(t)return{t:'sp',s:name,...t}}
   else if(c=='どうぐ'){if(!p.inv.length){await say('どうぐを もっていない！');continue}
-   const base=['cw','lw'];show(base);const s=await choose($('#ll'),p.inv,{cols:2,arrow:'page'});if(s<0)continue;const n=p.inv[s];
+   const base=['cw','ew','lw'];show(base);const s=await choose($('#ll'),p.inv,{cols:2,arrow:'page'});if(s<0)continue;const n=p.inv[s];
    if(['どくがのこな','まだらくもいと'].includes(n)){const t=await selT('e',false,base);if(t)return{t:'it',n,idx:s,g:t.g}}
    else if(['やくそう','どくけしそう','まんげつそう','せかいじゅのは'].includes(n)){const t=await selT('a',false,base);if(t)return{t:'it',n,idx:s,a:t.a}}
    else return{t:'it',n,idx:s}}}}
