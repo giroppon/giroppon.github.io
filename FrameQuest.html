@@ -66,9 +66,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #fm{display:block;width:100%;aspect-ratio:1}
 #st.fm #cw{top:auto;bottom:5%;left:3%;width:auto;min-width:24%}#st.fm #tw{top:auto;bottom:5%;left:14%;width:auto;min-width:24%}#st.fm #lw{top:auto;bottom:5%;left:24.5%;width:auto;min-width:54%}
 #st.fm #sw{left:46%;top:auto!important;bottom:5%;width:auto;min-width:30%;min-height:0!important}
-#mpw{left:27.75%;top:50.5%;width:30%;padding:1.2cqw}#stw{left:24%;top:auto;bottom:3%;width:58%;font-size:2.4cqw}#gw{left:64%;top:48%;width:18.5%;z-index:5}
+#mpw{left:24%;top:48.6%;width:34.5%;padding:1.2cqw}#stw{left:24%;top:auto;bottom:3%;width:58%;font-size:2.4cqw}#gw{left:auto;right:17%;top:44%;width:auto;min-width:18.5%;text-align:right;z-index:5}
 #st.shop #sw{left:13%;min-width:0}#st.shop #tw{left:34.5%}
-#aw{left:34.5%;bottom:3%;font-size:2.6cqw;z-index:6}#al{overflow:hidden}#al>div{display:block!important}
+#aw{left:28%;bottom:5%;font-size:2.4cqw}#al>div{height:1.8em!important;line-height:1.8em}#al{overflow:hidden}#al>div{display:block!important;height:1.8em!important;line-height:1.8em}
+#cbx{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2147483600;display:flex;align-items:center;justify-content:center}
+.cb{width:min(92vw,480px);border:2px solid #fff;border-radius:10px;background:#000;padding:12px;font-size:14px;line-height:1.5}
+.cb textarea{display:block;width:100%;height:30vh;margin:8px 0;background:#000;color:#fff;border:1px solid #fff;border-radius:6px;font-size:12px;word-break:break-all;user-select:text;-webkit-user-select:text}
+.cb .bt{display:flex;gap:8px}.cb button{flex:1;height:42px;font:inherit;background:#000;color:#fff;border:1px solid #fff;border-radius:8px}
 .sr{display:flex;justify-content:space-between;gap:2cqw}
 </style></head><body>
 <section class="screen">
@@ -100,7 +104,7 @@ const $=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)
 let H=null,P=[],E=[],LOG=[],IV0={ゆ:["やくそう","やくそう","やくそう","どくけしそう","まんげつそう","せかいじゅのは","いのりのゆびわ","キメラのつばさ"],せ:["やくそう","やくそう","やくそう","やくそう","やくそう","どくがのこな","まだらくもいと","どくけしそう"],そ:["やくそう","やくそう","やくそう","せかいじゅのは","いのりのゆびわ","けんじゃのいし","まんげつそう","どくけしそう"],け:["やくそう","やくそう","やくそう","やくそう","せかいじゅのは","まだらくもいと","どくがのこな","いのりのゆびわ"]};
 const K={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',Enter:'ok',z:'ok',' ':'ok',Escape:'no',x:'no',Backspace:'no'};
 const press=k=>H&&H(k);
-document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(K[e.key]){e.preventDefault();press(K[e.key])}});
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA')return;if(K[e.key]){e.preventDefault();press(K[e.key])}});
 document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k)}));
 document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchend',e=>{if(e.target.closest('#pad'))e.preventDefault()},{passive:false});
 /* plainNote と同じ visualViewport 追従 */
@@ -175,7 +179,7 @@ function draw(hl){const dd=P.some(p=>p.hp<=0),lo=P.some(p=>p.hp>0&&p.hp<=p.mhp*.
  $('#pw').innerHTML=P.map(p=>`<div class="pc"><b>${p.n}</b><div>H${String(p.hp).padStart(4)}</div><div>M${String(p.mp).padStart(4)}</div><div>${p.j}:${mark(p)}</div></div>`).join('');
  const gp=[];E.forEach(e=>{(gp[e.g]=gp[e.g]||{n:e.bn,l:[]}).l.push(e)});
  $('#fld').innerHTML=gp.map((G,i)=>G&&alive(G.l).length?`<div class="gp ${hl===i?'sel':''}"><div class="row">${G.l.map(e=>`<div class="sq ${e.hp<=0||e.gone?'d':''}" data-i="${E.indexOf(e)}" style="width:${(e.w||40)*.33}cqw;height:${Math.min(20,(e.w||40)*.33)}cqw;font-size:${(e.w||40)<30?1.5:(e.w||40)<40?1.8:2.2}cqw">${G.n}</div>`).join('')}</div></div>`:'').join('')}
-function show(m){['cw','sw','lw','tw','ew','mw','mpw','stw','gw','aw'].forEach(i=>$('#'+i).style.display='none');m.forEach(i=>$('#'+i).style.display='')}
+function show(m){if(AWON&&$('#st').classList.contains('fm')&&m.includes('cw')&&!m.includes('aw')&&!m.includes('mpw'))m=[...m,'aw'];['cw','sw','lw','tw','ew','mw','mpw','stw','gw','aw'].forEach(i=>$('#'+i).style.display='none');m.forEach(i=>$('#'+i).style.display='')}
 const elItem=g=>`<span class="eli"><span>${g.n}　</span><span class="fl">${'━'.repeat(30)}</span><span class="en">　${g.c}</span></span>`;
 const drawEL=()=>{$('#el').innerHTML=groups().map(g=>`<div><span class="c" style="visibility:hidden">▶</span>${elItem(g)}</div>`).join('')};
 const BN={'炎息':'かえんのいき','火息':'ひのいき','激炎':'はげしいほのお','冷息':'つめたいいき','氷息':'こおりのいき','吹雪':'こごえるふぶき','凍波':'いてつくはどう','毒息':'どくのいき','甘息':'あまいいき','焼息':'やけつくいき'};
@@ -431,7 +435,7 @@ async function fight(){const my=++run;RES='';{encounter();e_run=0;runN=0;fog=0;P
     if(!canIn(p)){acts[i]=null;i++;continue}
     const a=await input(p);
     if(a===-1){let j=i-1;while(j>=0&&!canIn(P[j]))j--;if(j>=0)i=j;continue}
-    acts[i]=a;i++}
+    acts[i]=a;if(a&&a.t=='run')break;i++}
    const q=[];P.forEach((p,i)=>q.push({u:p,a:acts[i],s:p.agi*(p.st.sp||1)*(R(50,100)/100)}));
    E.forEach(e=>{if(e.hp<=0||e.gone)return;parsePat(e);const n=R(e._n[0],e._n[1]);for(let k=0;k<n;k++)q.push({u:e,a:null,s:e.agi*(e.st.sp||1)*(R(50,100)/100)})});
    q.sort((x,y)=>y.s-x.s);
@@ -445,7 +449,7 @@ async function fight(){const my=++run;RES='';{encounter();e_run=0;runN=0;fog=0;P
    else{await say('ぜんめつしてしまった…')}RES='lose'}
   else{const ex=E.filter(e=>!e.gone).reduce((s,e)=>s+(e.exp||0),0),gd=E.filter(e=>!e.gone).reduce((s,e)=>s+(e.gold||0),0);
    await say('まものの むれを やっつけた！');const mem=alive(P),per=mem.length?Math.floor(ex/mem.length):0;
-   await say(`それぞれ ${per}ポイントの けいけんちを かくとく！`);for(const p of mem)await gainExp(p,per);GOLD+=gd;await say(`${gd}ゴールドを てにいれた！`);RES='win'}
+   await say(`それぞれ ${per}ポイントの けいけんちを かくとく！`);for(const p of mem)await gainExp(p,per);GOLD=Math.min(GMAX,GOLD+gd);await say(`${gd}ゴールドを てにいれた！`);RES='win'}
   E=[];P.forEach(p=>{p.st={};p.gone=0;p.gd=false})}return RES}
 const FD=(()=>{const API={};
 
@@ -647,10 +651,12 @@ function key(k){
 
 Object.assign(API,{key,draw,mini,pos:()=>[Math.round(st.x),Math.round(st.y)],
  newMap(){gen();place();const d=((Math.round(st.a/(Math.PI/2))%4)+4)%4;API.town=[start[0]+DX[d],start[1]+DY[d]];G[2*API.town[1]+1][2*API.town[0]+1]='*';build();draw()},
- home(){st={x:start[0],y:start[1],a:st.a};draw()}});
+ home(){st={x:start[0],y:start[1],a:st.a};draw()},
+ save(){return{G:G.map(r=>r.join('')),start:[...start],town:API.town,seen:[...seen],st:{x:Math.round(st.x),y:Math.round(st.y),a:st.a}}},
+ load(d){G.length=0;d.G.forEach(r=>G.push(r.split('')));start=d.start;API.town=d.town;seen.clear();d.seen.forEach(k=>seen.add(k));st={...d.st};build();draw()}});
 return API})();
 /* ===== フィールド統合(ここから) ===== */
-let RES='',GOLD=50,STEPS=0;
+let RES='',GOLD=99999,STEPS=0,AWON=false;
 const avgLv=()=>P.reduce((s,p)=>s+p.lv,0)/P.length;
 const CONS=new Set(['やくそう','どくけしそう','まんげつそう','せかいじゅのは','いのりのゆびわ','けんじゃのいし','どくがのこな','まだらくもいと']);
 /* まほうつかい：元データに成長表が無いため、そうりょの表から仮生成(HP×.85 MP×1.25 ちから×.7 かしこさ+2) */
@@ -668,14 +674,18 @@ function fieldTurn(){return new Promise(res=>{const fin=v=>{FD.onStep=null;H=nul
  H=k=>{if(k=='ok')fin('menu');else if(KM[k])FD.key(KM[k])}})}
 /* 変化があった時：全ウィンドウを消して、いちばん下のメッセージウィンドウに表示 */
 async function msg(...l){LOG=[];$('#ml').innerHTML=l.map(x=>`<div>${x}</div>`).join('');popMsg();await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});hideMsg()}
-const gold=()=>{$('#gw').innerHTML=`<div>${GOLD} G</div>`};
+const GMAX=99999999;
+const gold=()=>{GOLD=Math.min(GMAX,GOLD);$('#gw').innerHTML=`<div>${GOLD} G</div>`};
 /* 仲間に使う：名前・HP・MP・Lv(状態)を縦に揃えて表示して選ぶ */
-async function pickAlly(base){show([...base,'aw']);
- const c=(k,t)=>`<span class="ac" data-c="${k}" style="display:inline-block;padding-right:.7em">${t}</span>`;
- const items=P.map(p=>c(0,p.n)+c(1,`HP${p.hp}/${p.mhp}`)+c(2,`MP${p.mp}/${p.mmp}`)+c(3,`Lv:${mark(p)}`));
- /* 列ごとに一番広い幅へ揃える */
- const eq=()=>{const a=[...$('#al').querySelectorAll('.ac')];for(let k=0;k<4;k++){const l=a.filter(e=>e.dataset.c==k);l.forEach(e=>e.style.width='');const m=Math.max(...l.map(e=>e.getBoundingClientRect().width));l.forEach(e=>e.style.width=m+'px')}fit($('#aw'))};
- const r=await choose($('#al'),items,{rows:4,on:eq});return r<0?null:{a:r}}
+/* 仲間のステータス：名前・HP・MP・Lv(状態)を列ごとに揃えて表示 */
+/* H・M は3桁(999/999)が入る幅を最低限確保 */
+const awItems=()=>{const MW=['4.4em','5.6em','5.6em','3em'],c=(k,t)=>`<span class="ac" data-c="${k}" style="display:inline-block;min-width:${MW[k]};padding-right:.8em">${t}</span>`;
+ return P.map(p=>c(0,p.n)+c(1,`H ${p.hp}/${p.mhp}`)+c(2,`M ${p.mp}/${p.mmp}`)+c(3,`${p.j}:${mark(p)}`))};
+const awEq=()=>{const a=[...$('#al').querySelectorAll('.ac')];for(let k=0;k<4;k++){const l=a.filter(e=>e.dataset.c==k);l.forEach(e=>e.style.width='');const m=Math.max(...l.map(e=>e.getBoundingClientRect().width));l.forEach(e=>e.style.width=m+'px')}fit($('#aw'))};
+/* 選択しないときの表示(カーソルなし・他のウィンドウの後ろ) */
+function renderAw(){const w=$('#aw');$('#al').innerHTML=awItems().map(x=>`<div><span><span class="c" style="visibility:hidden">▶</span>${x}</span></div>`).join('');w.style.zIndex=1;if(w.style.display!='none')awEq()}
+/* 仲間に使う：ステータスウィンドウを最前面にして選ぶ */
+async function pickAlly(base){show([...base,'aw']);const r=await choose($('#al'),awItems(),{rows:4,on:awEq});renderAw();return r<0?null:{a:r}}
 const pmem=(base,st)=>{show([...base,'tw']);return choose($('#tl'),P.map(p=>p.n),{rows:4,start:st||0})};
 async function mItem(){let m=0;
  while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];let li=0;
@@ -721,10 +731,10 @@ async function mStat(){let m=0;
   show(['cw','tw','stw']);w.style.zIndex=++ZT;fit(w);
   await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}})}}
 async function mainMenu(){let lc=0;
- while(1){draw();const cm=['どうぐ','じゅもん','そうび','じょうたい','ちず'];if(onTown())cm.push('まち');
-  show(['cw','gw']);gold();$('#cn').textContent='';
-  const ci=await choose($('#cl'),cm,{rows:cm.length,start:Math.min(lc,cm.length-1)});if(ci<0)return;lc=ci;
-  const c=cm[ci];if(c=='どうぐ')await mItem();else if(c=='じゅもん')await mSpell();else if(c=='そうび')await mEquip();else if(c=='じょうたい')await mStat();else if(c=='ちず')await mMap();else await town()}}
+ while(1){draw();AWON=true;const cm=['どうぐ','じゅもん','そうび','じょうたい','ちず','セーブ'];if(onTown())cm.push('まち');
+  show(['cw','gw']);gold();renderAw();$('#cn').textContent='';
+  const ci=await choose($('#cl'),cm,{rows:cm.length,start:Math.min(lc,cm.length-1)});if(ci<0){AWON=false;return}lc=ci;
+  const c=cm[ci];if(c=='どうぐ')await mItem();else if(c=='じゅもん')await mSpell();else if(c=='そうび')await mEquip();else if(c=='じょうたい')await mStat();else if(c=='ちず')await mMap();else if(c=='セーブ')await mSave();else await town()}}
 /* よろずや・やど。品物と値段は仮 */
 /* よろずや：全アイテムを販売。値段は仮(既知の物はそのまま、他は 攻撃力/守備力×15) */
 const PRICE={'やくそう':10,'どくけしそう':8,'まんげつそう':20,'せかいじゅのは':500,'いのりのゆびわ':2500,'けんじゃのいし':5000,'どくがのこな':50,'まだらくもいと':40,
@@ -740,21 +750,50 @@ async function shop(){stEl.classList.add('shop');try{await shop0()}finally{stEl.
 async function shop0(){let ci=0;const cats=Object.keys(SHOP);
  while(1){show(['cw','sw','gw']);gold();$('#sn').textContent='かう';ci=await choose($('#sl'),cats,{rows:3,start:ci});if(ci<0)return;
   const G=SHOP[cats[ci]];let li=0;
-  while(1){show(['cw','sw','lw','gw']);gold();const s=await choose($('#ll'),G.map(([n,p])=>`${n}　${p}G`),{rows:6,arrow:'page',start:li});if(s<0)break;li=s;
+  while(1){show(['cw','sw','lw','gw']);gold();const s=await choose($('#ll'),G.map(([n,p])=>`${n}　${p}G`),{rows:5,arrow:'page',start:li});if(s<0)break;li=s;
    const[n,p]=G[s];if(GOLD<p){await msg('ゴールドが たりない！');continue}
    const m=await pmem(['cw','sw','lw']);if(m<0)continue;
    if(P[m].inv.length>=12){await msg('これいじょう もてない！');continue}
    GOLD-=p;P[m].inv.push(n);await msg(`${P[m].n}は ${n}を かった！`)}}}
-async function town(){let lc=0;const cw=$('#cw');
+async function town(){let lc=0;const cw=$('#cw'),aw0=AWON;AWON=false;
  try{while(1){draw();cw.style.width='40%';show(['cw','gw']);gold();$('#cn').textContent='よろずや';
-  const c=await choose($('#cl'),['ぶき・ぼうぐ・どうぐ','やど','でる'],{rows:3,start:lc});if(c<0||c==2)return;lc=c;
-  if(c==0)await shop();else await inn()}}finally{cw.style.width=''}}
+  const c=await choose($('#cl'),['ぶき・ぼうぐ・どうぐ','うる','やど','でる'],{rows:4,start:lc});if(c<0||c==3)return;lc=c;
+  if(c==0)await shop();else if(c==1)await sell();else await inn()}}finally{cw.style.width='';AWON=aw0}}
+/* うる：買値の3/4。そうび中の物は売れない(はずしてから) */
+const sellPr=n=>Math.max(1,Math.floor(pr(n)*3/4));
+async function sell(){let m=0;
+ while(1){m=await pmem(['cw','gw'],m);if(m<0)return;const p=P[m];let li=0;
+  while(1){if(!p.inv.length){await msg(`${p.n}は なにも もっていない`);break}
+   show(['cw','tw','lw','gw']);gold();const s=await choose($('#ll'),p.inv.map(n=>`${n}　${sellPr(n)}G`),{rows:5,arrow:'page',start:Math.min(li,p.inv.length-1)});if(s<0)break;li=s;
+   const n=p.inv[s],v=sellPr(n);p.inv.splice(s,1);GOLD=Math.min(GMAX,GOLD+v);gold();await msg(`${n}を ${v}ゴールドで うった！`)}}}
+/* ===== セーブ・引き継ぎ =====
+ この端末への保存(localStorage)と、別の端末へ移すための引き継ぎコード */
+const SKEY='FrameQuestSave1';
+const saveData=()=>({v:1,P:P.map(p=>{const o={...p};if(o.mo){Object.assign(o,o.mo);delete o.mo}o.st={};o.gd=false;o.gone=0;return o}),GOLD,map:FD.save()});
+const applySave=d=>{P=d.P;GOLD=d.GOLD;FD.load(d.map);locName()};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s/g,'')))));
+const lsGet=()=>{try{return localStorage.getItem(SKEY)}catch(_){return null}},lsSet=v=>{try{localStorage.setItem(SKEY,v);return true}catch(_){return false}};
+function codeBox(out,code){return new Promise(res=>{const o=document.createElement('div');o.id='cbx';const keep=H;H=null;
+ o.innerHTML=`<div class="cb"><div>${out?'このコードを コピーして、ほかの端末の「コードを いれる」に はりつけてください':'ひきつぎコードを はりつけて「よみこむ」を おしてください'}</div><textarea ${out?'readonly':''} spellcheck="false"></textarea><div class="bt"><button data-a="ok">${out?'コピー':'よみこむ'}</button><button data-a="x">とじる</button></div></div>`;
+ document.body.appendChild(o);const ta=o.querySelector('textarea');ta.value=code||'';
+ o.addEventListener('click',async e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+  if(a=='ok'&&out){ta.focus();ta.select();let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(_){try{ok=document.execCommand('copy')}catch(_){}}e.target.textContent=ok?'コピーしました':'てうごきで コピーしてください';return}
+  const v=a=='ok'?ta.value:null;o.remove();res(v)})})}
+async function mSave(){let li=0;
+ while(1){show(['cw','lw','gw']);const L=['セーブする','ロードする','ひきつぎコードを だす','ひきつぎコードを いれる'];
+  li=await choose($('#ll'),L,{rows:4,start:li});if(li<0)return;
+  if(li==0){await msg(lsSet(enc(saveData()))?'ぼうけんのしょに きろくしました':'この かんきょうでは きろくできません')}
+  else if(li==1){const v=lsGet();if(!v){await msg('ぼうけんのしょが ありません');continue}try{applySave(dec(v));draw();await msg('ぼうけんのしょを よみこみました')}catch(_){await msg('ぼうけんのしょが こわれています')}}
+  else if(li==2){await codeBox(true,enc(saveData()))}
+  else{const v=await codeBox(false,'');if(!v)continue;try{const d=dec(v);applySave(d);lsSet(enc(d));draw();await msg('ひきつぎが かんりょうしました')}catch(_){await msg('コードが ただしく ありません')}}}}
 async function main(){newParty();FD.newMap();
+ const sv=lsGet();if(sv){fmode();FD.draw();show(['cw']);$('#cn').textContent='ぼうけんのしょ';
+  const c=await choose($('#cl'),['つづきから','はじめから'],{rows:2});if(c==0){try{applySave(dec(sv))}catch(_){await msg('ぼうけんのしょが こわれています')}}}
  while(1){fmode();FD.draw();const ev=await fieldTurn();
   if(ev=='menu')await mainMenu();
   else if(ev=='town')await town();
   else{STEPS=0;bmode();const r=await fight();fmode();
-   if(r=='lose'){GOLD=Math.floor(GOLD/2);P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.hp=p.mhp;p.mp=p.mmp;p.st={};p.gone=0});FD.home();locName();
-    await msg('めのまえが まっくらに なった…','ゴールドの はんぶんを うしなった！')}}}}
+   if(r=='lose'){P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.hp=p.mhp;p.mp=p.mmp;p.st={};p.gone=0});FD.home();locName();
+    await msg('めのまえが まっくらに なった…','スタートちてんに もどされた')}}}}
 main();
 </script></body></html>
