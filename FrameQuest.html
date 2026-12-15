@@ -297,12 +297,12 @@ const df=x=>Math.max(0,x.def*(x.st.dm||1)),ak=x=>x.atk*(x.st.bk?2:1);
 function dmg(a,d){const base=Math.floor(ak(a)/2-df(d)/4);if(base<1)return R(0,1);const w=Math.floor(base/16)+1;let v=base+R(-w,w);if(d.gd)v=Math.floor(v/2);return Math.max(0,v)}
 const has=(t,x)=>t.side=='p'&&!!t.eq&&t.eq.includes(x);
 const ELEM={'イオ':'バギ','イオラ':'バギ','イオナズン':'バギ','メラ':'炎系','メラミ':'炎系','メラゾーマ':'炎系','ギラ':'炎系','ベギラマ':'炎系','ベギラゴン':'炎系','ヒャド':'ヒャド','ヒャダルコ':'ヒャド','ヒャダイン':'ヒャド','マヒャド':'ヒャド','バギ':'バギ','バギマ':'バギ','バギクロス':'バギ','ライデイン':'デイン','ギガデイン':'デイン'};
-const spellCut=(t,v)=>has(t,'みずのはごろも')||has(t,'ひかりのよろい')?Math.floor(v/2):v;
+const spellCut=(t,v)=>['みずのはごろも','ひかりのよろい','まほうのほうい','まほうのよろい'].some(x=>has(t,x))?Math.floor(v/2):v;
 function breathCut(t,n,v){const fire=/炎息|火息|激炎/.test(n),ice=/冷息|氷息|吹雪/.test(n);let k=1;
  if((fire||ice)&&(has(t,'みずのはごろも')||has(t,'ひかりのよろい')||has(t,'ゆうしゃのたて'))||fire&&has(t,'ドラゴンメイル'))k=2/3;
  if((fire||ice)&&t.st.fb)k*=CFG.fubaha;return Math.floor(v*k)}
 const mpCost=(u,name)=>{const c=D.sp[name][0];return has(u,'ふしぎなぼうし')&&c>0?Math.floor(c*3/4)+1:c};
-const EQUSE={'らいじんのけん':'ベギラゴン','いかづちのつえ':'ベギラマ','さばきのつえ':'バギ','ちからのたて':'ベホイミ'};
+const EQUSE={'らいじんのけん':'ベギラゴン','いかづちのつえ':'ベギラマ','さばきのつえ':'バギ','ちからのたて':'ベホイミ','まどうしのつえ':'メラ','あまぐものつえ':'マホトーン','さざなみのつえ':'マホカンタ','ゆうわくのけん':'メダパニ','くさなぎのけん':'ルカナン','ふぶきのつるぎ':'ヒャダルコ','いなづまのけん':'イオラ','おうじゃのけん':'バギクロス'};
 async function hurt(t,n){if(t.st.as){await say(`${t.n}には きかなかった！`);return}
  t.hp=Math.max(0,t.hp-n);await fx(t);await say(t.side=='p'?`${t.n}は ${n}のダメージをうけた！！`:`${t.n}に ${n}のダメージ！`);if(t.hp<=0){await say(t.side=='p'?`${t.n}は しんでしまった！`:`${t.n}を たおした！`);}}
 /* 敵にかけたザオリク：倒されても(ニフラムで消されても)1度だけ生き返る。バシルーラは対象外。
@@ -382,7 +382,7 @@ async function cast(u,name,o={},free=false){const sp=D.sp[name];
 async function attack(a,t){if(!t||t.hp<=0||t.gone){const l=alive(a.side=='p'?E:P);if(!l.length)return false;t=pick(l)}
  await say(`${a.n}の こうげき！`);
  if(t.st.as){await say(`${t.n}には きかなかった！`);return false}
- if((a.st.bl&&R(0,1))||R(1,64)<=(t.dodge||0)){await say(`ミス！ ${t.n}は ダメージを うけない！`);return false}
+ if((a.st.bl&&R(0,1))||R(1,64)<=(t.dodge||(has(t,'みかわしのふく')?8:0))){await say(`ミス！ ${t.n}は ダメージを うけない！`);return false}
  /* どくばり：ときどき急所をついて一撃で倒す(ボスには効かない) */
  if(a.side=='p'&&t.side=='e'&&has(a,'どくばり')&&!BOSS.has(t.bn)&&R(1,CFG.needle)==1){await say('きゅうしょを ついた！');t.hp=0;await fx(t);await say(`${t.n}を たおした！`);return true}
  let v,crit=a.side=='p'&&(a.st.cr||R(1,CFG.critRate)==1);
@@ -437,6 +437,10 @@ async function enemyAct(e){parsePat(e);
  if(SA&&ok&&t.hp>0&&!t.st.as&&R(1,100)<=CFG.hitStatus){t.st[SA[0]]=1;await say(`${t.n}は ${SA[1]}！`)}}
 async function useItem(u,a){const n=a.n;if(u.inv[a.idx]!==n)return;const keep=n=='けんじゃのいし'||n=='いのりのゆびわ';if(!keep)u.inv.splice(a.idx,1);await say(`${u.n}は ${n}を つかった！`);const t=a.a!=null?P[a.a]:null;
  const none=()=>say('しかし なにも おこらなかった！');
+ if(SEED[n]){if(!t||t.hp<=0)return none();const[k,lb]=SEED[n],v=R(1,5);t.bs[k]+=v;if(k==0){t.mhp+=v;t.hp+=v}else if(k==2)t.atk+=v;else if(k==3){t.agi+=v;t.def+=Math.floor(t.bs[3]/2)-Math.floor((t.bs[3]-v)/2)}else if(k==6)t.luck+=v;return say(`${t.n}の ${lb}が ${v}ポイント あがった！`)}
+ if(n=='せいすい'){if(E.length)return none();HOLY=100;return say('せいなる ちからが みんなを つつんだ！')}
+ if(n=='きえさりそう'){if(E.length)return none();HIDE=50;return say('みんなの すがたが きえた！')}
+ if(n=='キメラのつばさ'){if(E.length)return none();FD.home();locName();return say('はじまりの ばしょに もどった！')}
  if(n=='やくそう'){if(t.hp<=0||t.gone)return none();const v=R(25,35);t.hp=Math.min(t.mhp,t.hp+v);return say(`${t.n}の キズが かいふくした！`)}
  if(n=='けんじゃのいし'){for(const p of alive(P)){const v=R(45,55);p.hp=Math.min(p.mhp,p.hp+v)}return say('みんなの キズが かいふくした！')}
  if(n=='せかいじゅのは'){if(t.hp>0||t.gone)return none();t.hp=t.mhp;return say(`${t.n}は いきかえった！`)}
@@ -457,7 +461,7 @@ async function doAct(u,a){
  if(u.side=='e')return enemyAct(u);
  if(u.st.dr){await say(`${u.n}は はげしい ほのおを はいた！`);for(const t of alive(E))await hurt(t,R(CFG.dragoram[0],CFG.dragoram[1]));return}
  if(!a)return;
- if(a.t=='atk'){if(a.side=='a')return attack(u,P[a.a]);const l=alive(gs(a.g));return attack(u,l.length?pick(l):pick(alive(E)))}
+ if(a.t=='atk'){const n=has(u,'はやぶさのけん')?2:1;for(let k=0;k<n;k++){if(!alive(E).length)break;if(a.side=='a'){await attack(u,P[a.a]);continue}const l=alive(gs(a.g));await attack(u,l.length?pick(l):pick(alive(E)))}return}
  if(a.t=='sp'){if(u.st.si){await say(`${u.n}は ${a.s}を となえた！`);return say('しかし じゅもんは ふうじこめられている！')}return cast(u,a.s,a)}
  if(a.t=='it')return useItem(u,a);
  if(a.t=='eq'){await say(`${u.n}は ${a.n}を つかった！`);if(!a.s)return say('しかし なにも おこらなかった！');return cast(u,a.s,a,true)}
@@ -472,7 +476,8 @@ const CFG={breath:{'火息':[12,20],'冷息':[12,20],'炎息':[30,42],'氷息':[
  fubaha:.5,luckCap:80,needle:8,sleepMax:6,run:[50,50,75,100],focusRate:.625,maxEnemies:8};
 const BOSS=new Set(['カンダタ','やまたのおろち','ボストロール','キングヒドラ','バラモス','バラモスブロス','バラモスゾンビ','ゾーマ','ゾーマ(闇の衣)']);
 const canIn=p=>p.hp>0&&!p.gone&&!p.st.tm&&!p.st.sl&&!p.st.pr&&!p.st.as&&!p.st.dr;
-async function fight(){const my=++run;RES='';{encounter();BX=0;BG=0;e_run=0;runN=0;fog=0;P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.st={};p.gd=false;p.gone=0});draw();show(['mw']);LOG=[];
+let PREENC=0;
+async function fight(){const my=++run;RES='';{if(!PREENC)encounter();PREENC=0;BX=0;BG=0;e_run=0;runN=0;fog=0;P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.st={};p.gd=false;p.gone=0});draw();show(['mw']);LOG=[];
   for(const g of groups())await say(`${g.n}が ${g.c}ひき あらわれた！`);
   while(alive(E).length&&partyOK()&&!e_run){
    const acts=[];FOCUS={};
@@ -494,7 +499,10 @@ async function fight(){const my=++run;RES='';{encounter();BX=0;BG=0;e_run=0;runN
    else{await say('ぜんめつしてしまった…')}RES='lose'}
   else{const ex=E.filter(e=>!e.gone).reduce((s,e)=>s+(e.exp||0),0)+BX,gd=E.filter(e=>!e.gone).reduce((s,e)=>s+(e.gold||0),0)+BG;
    await say('まものの むれを やっつけた！');const mem=alive(P),per=mem.length?Math.floor(ex/mem.length):0;
-   await say(`それぞれ ${per}ポイントの けいけんちを かくとく！`);for(const p of mem)await gainExp(p,per);GOLD=Math.min(GMAX,GOLD+gd);await say(`${gd}ゴールドを てにいれた！`);RES='win'}
+   await say(`それぞれ ${per}ポイントの けいけんちを かくとく！`);for(const p of mem)await gainExp(p,per);GOLD=Math.min(GMAX,GOLD+gd);await say(`${gd}ゴールドを てにいれた！`);
+   for(const e of E.filter(e=>!e.gone&&e.drop))if(Math.random()<e.drop[1]){const q=alive(P).find(p=>p.inv.length<12);
+    await say(`${e.n}は たからばこを おとしていった！`);if(q){q.inv.push(e.drop[0]);await say(`${q.n}は ${e.drop[0]}を てにいれた！`)}else await say('しかし もちものが いっぱいだ！')}
+   RES='win'}
   E=[];P.forEach(p=>{p.st={};p.gone=0;p.gd=false})}return RES}
 const FD=(()=>{const API={};
 
@@ -700,13 +708,16 @@ Object.assign(API,{key,draw,mini,pos:()=>[Math.round(st.x),Math.round(st.y)],
  save(){return{G:G.map(r=>r.join('')),start:[...start],town:API.town,seen:[...seen],st:{x:Math.round(st.x),y:Math.round(st.y),a:st.a}}},
  load(d){G.length=0;d.G.forEach(r=>G.push(r.split('')));start=d.start;API.town=d.town;seen.clear();d.seen.forEach(k=>seen.add(k));st={...d.st};build();draw()}});
 return API})();
+/* ===== 提供データ(ドラクエ3データ.xlsx)から補ったもの：まほうつかいの成長表・呪文、装備の値段と装備できる職業、道具の値段、敵の落とす道具 ===== */
+const XD={"eq":{"ひのきのぼう":[5,3,"ゆせぶそまけしあ"],"はやぶさのけん":[25000,18750,"ゆけし"],"こんぼう":[30,22,"ゆせぶそけしあ"],"どくばり":[10,7,"ま"],"どうのつるぎ":[100,75,"ゆせぶそけしあ"],"せいなるナイフ":[200,150,"ゆせぶそまけしあ"],"まどうしのつえ":[1500,1125,"まけ"],"あまぐものつえ":[null,null,"そまけ"],"とげのむち":[320,240,"ゆせけしあ"],"くさりがま":[550,412,"ゆせぶそけしあ"],"てつのやり":[750,562,"ゆせぶそけしあ"],"てつのつめ":[770,577,"ぶ"],"いかづちのつえ":[null,1875,"まけ"],"はがねのつるぎ":[1500,1125,"ゆせぶけし"],"さざなみのつえ":[null,5250,"そまけ"],"さばきのつえ":[2700,2025,"そけ"],"てつのオノ":[2500,1875,"ゆせぶしあ"],"おおばさみ":[3700,2775,"せ"],"ガイアのつるぎ":[null,null,"ゆせ"],"ゆうわくのけん":[null,null,"せしあ"],"りりょくのつえ":[2500,1875,"そまけ"],"おおかなづち":[6500,4875,"せ"],"おうごんのつめ":[null,11250,"ぶ"],"くさなぎのけん":[null,750,"ゆせけ"],"ゾンビキラー":[9800,7350,"ゆせそけし"],"ドラゴンキラー":[15000,11250,"ゆせ"],"ふぶきのつるぎ":[null,11250,"ゆせ"],"いなづまのけん":[null,5625,"ゆせ"],"まじんのオノ":[null,375,"せ"],"らいじんのけん":[null,48750,"ゆせ"],"もろはのつるぎ":[null,3750,"ゆせ"],"はかいのつるぎ":[45000,33750,"ゆせ"],"おうじゃのけん":[35000,null,"ゆ"],"かわのぼうし":[80,60,"ゆせそまけしあ"],"きんのかんむり":[null,null,"ゆせそまけしあ"],"ターバン":[160,120,"しあ"],"ふしぎなぼうし":[null,6,"そまけしあ"],"てつかぶと":[1000,750,"ゆせそけ"],"てっかめん":[3500,2625,"ゆせ"],"ふこうのかぶと":[null,null,"ゆせ"],"はんにゃのめん":[null,1,"ゆせぶそまけしあ"],"あぶないみずぎ":[78000,58500,"ゆせぶそまけしあ"],"ぬののふく":[10,7,"ゆせぶそまけしあ"],"たびびとのふく":[70,52,"ゆせそまけしあ"],"けいこぎ":[80,60,"ぶけあ"],"かわのよろい":[150,112,"ゆせそけし"],"ぬいぐるみ":[null,262,"ゆせぶそまけしあ"],"こうらのよろい":[300,225,"ゆせそけし"],"くさりかたびら":[480,360,"ゆせそけし"],"みかわしのふく":[2900,2175,"ゆせぶそまけしあ"],"てつのまえかけ":[700,525,"し"],"ぶとうぎ":[800,600,"ぶけ"],"てつのよろい":[1100,825,"ゆせし"],"はでなふく":[1300,975,"あ"],"まほうのほうい":[4400,330,"そけ"],"はがねのよろい":[2400,1800,"ゆせ"],"てんしのローブ":[3000,2250,"そまけ"],"まほうのよろい":[5800,4350,"ゆせそけ"],"みずのはごろも":[12500,9375,"ま"],"まほうのビキニ":[null,null,"ゆせぶそまけしあ"],"ドラゴンメイル":[9800,7350,"ゆせ"],"だいちのよろい":[null,null,"ゆせ"],"やいばのよろい":[null,null,"ゆせ"],"じごくのよろい":[null,5250,"ゆせ"],"ひかりのよろい":[null,null,"ゆ"],"かわのたて":[90,67,"ゆせそけしあ"],"せいどうのたて":[180,135,"ゆせそけし"],"てつのたて":[700,525,"ゆせそし"],"みかがみのたて":[8800,6600,"ゆせそけ"],"なげきのたて":[null,7,"ゆせ"],"ちからのたて":[15000,11250,"ゆせ"],"ゆうしゃのたて":[null,null,"ゆ"]},"it":{"やくそう":[8,6],"どくけしそう":[10,7],"せいすい":[20,15],"キメラのつばさ":[25,18],"まんげつそう":[30,22],"まだらくもいと":[35,26],"きえさりそう":[300,225],"どくがのこな":[500,375],"いのりのゆびわ":[2500,1875],"せかいじゅのは":[null,3],"けんじゃのいし":[null,null],"いのちのきのみ":[null,150],"ちからのたね":[null,180],"すばやさのたね":[null,60],"スタミナのたね":[null,90],"かしこさのたね":[null,120],"ラックのたね":[null,45]},"drop":[["やくそう",0.00390625],["やくそう",0.0078125],["やくそう",0.125],["かわのぼうし",0.015625],["キメラのつばさ",0.015625],["やくそう",0.125],["どくけしそう",0.125],["せいすい",0.015625],["ラックのたね",0.0078125],["ちからのたね",0.0078125],["やくそう",0.125],["かわのぼうし",0.015625],["どくけしそう",0.125],["やくそう",0.125],["せいなるナイフ",0.015625],["いのちのきのみ",0.0078125],["やくそう",0.125],["たびびとのふく",0.015625],["スタミナのたね",0.0078125],["せいすい",0.03125],["どくけしそう",0.125],["すばやさのたね",0.015625],["かしこさのたね",0.0078125],["キメラのつばさ",0.03125],null,["ラックのたね",0.015625],["どくばり",0.0078125],["どうのつるぎ",0.015625],["ぬいぐるみ",0.00390625],["とげのむち",0.015625],["ちからのたね",0.0078125],["スタミナのたね",0.015625],["やくそう",0.03125],["せいどうのたて",0.015625],["ラックのたね",0.015625],["かしこさのたね",0.0078125],["せいすい",0.015625],["キメラのつばさ",0.015625],["みかわしのふく",0.0078125],["いのちのきのみ",0.0078125],["どくがのこな",0.0078125],["ラックのたね",0.0078125],["てつのやり",0.00390625],["スタミナのたね",0.0078125],["かわのたて",0.0078125],["ぬいぐるみ",0.0078125],["せかいじゅのは",0.0078125],["キメラのつばさ",0.015625],["てつのつめ",0.0078125],["すばやさのたね",0.03125],["ちからのたね",0.015625],["どくばり",0.015625],["いのりのゆびわ",0.0009765625],["どくがのこな",0.03125],null,["くさりがま",0.0078125],["かしこさのたね",0.015625],["ひのきのぼう",0.03125],["いのちのきのみ",0.015625],["たびびとのふく",0.015625],["きえさりそう",0.00390625],["すばやさのたね",0.125],["てつのよろい",0.015625],["キメラのつばさ",0.015625],["まんげつそう",0.015625],["ちからのたね",0.0078125],["いのちのきのみ",0.0078125],["こうらのよろい",0.0078125],["かわのぼうし",0.00390625],["みかわしのふく",0.00390625],["ちからのたね",0.015625],["ぬののふく",0.015625],["せいすい",0.015625],["まんげつそう",0.03125],["どくけしそう",0.015625],null,["はがねのよろい",0.0078125],["てつのオノ",0.00390625],["せかいじゅのは",0.0078125],["ラックのたね",0.03125],["きえさりそう",0.015625],["とげのむち",0.0078125],["ふしぎなぼうし",0.0078125],["キメラのつばさ",0.015625],["いのちのきのみ",0.015625],["てつかぶと",0.015625],["もろはのつるぎ",0.00390625],null,["ちからのたね",0.015625],["せかいじゅのは",0.00390625],["ラックのたね",0.015625],["いのちのきのみ",0.0078125],["こんぼう",0.015625],["もろはのつるぎ",0.0078125],["はでなふく",0.00390625],["ふこうのかぶと",0.0078125],["ぶとうぎ",0.0078125],["はがねのつるぎ",0.0078125],["まじんのオノ",0.00390625],["ふぶきのつるぎ",0.00390625],null,["くさなぎのけん",1.0],["だいちのよろい",0.0078125],["ちからのたね",0.0078125],["やくそう",0.015625],["てつのつめ",0.015625],null,["どくがのこな",0.015625],null,["みかわしのふく",0.00390625],["なげきのたて",0.00390625],["らいじんのけん",0.00390625],["おうごんのつめ",0.00390625],["ちからのたね",0.0078125],["まほうのビキニ",0.015625],["いのちのきのみ",0.0078125],["すばやさのたね",0.015625],["らいじんのけん",0.015625],["なげきのたて",0.0078125],["さざなみのつえ",0.0078125],["ふしぎなぼうし",0.015625],["ゆうわくのけん",0.00390625],["せかいじゅのは",0.00390625],["らいじんのけん",0.0078125],["スタミナのたね",0.015625],["ふしぎなぼうし",0.0078125],["ちからのたね",0.0078125],["なげきのたて",0.0078125],["ふぶきのつるぎ",0.0078125],["ドラゴンメイル",0.0078125],["なげきのたて",0.00390625],["はかいのつるぎ",0.00390625],null,null,null,null,null,null,null],"mage":{"t":[[8,9,2,4,2,9,2],[9,15,2,5,3,11,2],[9,20,2,5,4,14,3],[11,26,3,6,5,16,7],[13,30,3,7,7,18,8],[17,33,4,8,8,19,10],[22,35,5,9,11,21,12],[28,36,6,10,13,22,16],[33,38,7,10,15,23,20],[39,42,8,10,17,25,22],[44,46,9,11,19,27,25],[49,49,10,11,22,29,29],[54,54,11,12,24,31,33],[60,55,11,13,28,32,40],[63,61,12,14,30,34,45],[68,71,12,16,32,38,48],[74,78,13,20,35,42,49],[81,87,14,24,39,46,54],[85,91,15,27,41,49,60],[89,97,16,29,44,53,66],[97,100,17,31,47,55,70],[103,105,18,35,50,57,74],[109,110,19,37,54,60,77],[113,114,20,41,57,63,81],[121,121,21,44,60,66,87],[126,131,22,47,63,70,90],[132,136,23,51,67,73,94],[136,138,24,56,69,74,97],[142,144,25,58,71,77,101],[150,158,26,61,74,83,105],[159,167,27,64,78,87,111],[167,168,28,68,82,88,117],[174,177,29,76,86,92,121],[181,186,30,83,89,96,124],[188,186,31,89,92,96,129],[195,193,32,92,96,99,136],[201,197,32,102,100,102,138],[211,203,33,110,104,104,143],[215,213,34,115,107,109,149],[222,213,35,121,110,109,150],[227,219,35,129,112,111,154],[237,229,36,138,116,115,154],[237,231,37,143,116,117,161],[242,236,37,152,119,120,161],[248,239,38,156,122,121,166],[254,246,38,165,125,125,169],[259,251,39,170,127,127,174],[269,260,39,177,131,131,178],[269,260,39,182,131,131,184],[271,262,39,182,133,133,184],[279,267,39,183,137,135,185],[289,272,40,184,141,138,186],[289,275,41,185,142,140,187],[303,282,42,186,149,143,188],[303,290,43,186,150,146,189],[303,298,44,187,150,149,190],[306,304,45,188,151,152,191],[306,309,46,189,151,154,192],[309,311,47,189,152,156,193],[309,322,48,190,153,161,194],[311,322,49,191,154,161,195],[312,324,50,192,155,162,195],[312,333,51,193,156,166,196],[312,339,52,193,156,169,197],[312,342,53,194,156,171,198],[316,347,54,195,157,173,199],[318,351,55,196,158,176,200],[322,360,56,197,159,180,201],[326,366,57,198,160,183,202],[327,366,58,199,161,183,203],[330,370,59,200,162,184,204],[330,371,60,201,163,185,204],[330,371,61,201,163,186,205],[331,371,62,202,164,187,206],[331,374,63,203,165,188,207],[334,376,64,204,166,189,208],[334,376,65,204,167,190,209],[335,377,66,204,168,191,210],[339,381,67,205,169,192,210],[340,382,68,206,170,193,211],[340,386,69,207,171,194,212],[344,390,70,207,172,195,213],[344,390,71,208,172,195,214],[344,390,71,208,172,196,215],[346,394,71,209,173,197,216],[347,396,72,209,174,198,217],[347,396,73,209,175,199,217],[351,396,73,209,176,199,217],[351,399,74,209,177,200,217],[351,400,75,209,178,201,218],[351,402,76,209,179,202,218],[354,403,76,209,180,203,219],[355,404,77,210,181,204,220],[357,408,77,211,182,205,221],[359,408,78,212,183,206,222],[359,409,79,213,183,207,222],[359,411,79,214,184,208,223],[359,414,80,215,184,209,224],[360,418,81,216,185,210,225]],"x":[0,15,45,105,195,330,532,835,1290,1973,2997,4533,6453,8853,11853,15603,20290,25563,31495,38169,45676,54121,63622,74310,86334,99861,115078,132197,151456,173121,197494,224913,255758,290458,329495,373412,422818,478399,540927,611271,690408,779436,879592,992268,1119028,1245788,1372548,1499308,1626068,1752828,1879588,2006348,2133108,2259868,2386628,2513388,2640148,2766908,2893668,3020428,3147188,3273948,3400708,3527468,3654228,3780988,3907748,4034508,4161268,4288028,4414788,4541548,4668308,4795068,4921828,5048588,5175348,5302108,5428868,5555628,5682388,5809148,5935908,6062668,6189428,6316188,6442948,6569708,6696468,6823228,6949988,7076748,7203508,7330268,7457028,7583788,7710548,7837308,7964068],"s":[[1,"メラ"],[4,"スカラ"],[5,"ヒャド"],[7,"ギラ"],[9,"スクルト"],[10,"リレミト"],[11,"イオ"],[12,"ボミオス"],[13,"ルーラ"],[14,"ベギラマ"],[15,"マホトラ"],[17,"メラミ"],[18,"インパス"],[19,"トラマナ"],[20,"ヒャダルコ"],[21,"バイキルト"],[23,"イオラ"],[24,"マホカンタ"],[25,"ラナルータ"],[26,"マヒャド"],[27,"メダパニ"],[29,"ベギラゴン"],[30,"シャナク"],[32,"ヒャダイン"],[33,"レムオル"],[34,"ドラゴラム"],[35,"アバカム"],[36,"メラゾーマ"],[37,"モシャス"],[38,"イオナズン"],[40,"パルプンテ"]]}};
 /* ===== フィールド統合(ここから) ===== */
 let RES='',GOLD=99999,STEPS=0,AWON=false;
 const avgLv=()=>P.reduce((s,p)=>s+p.lv,0)/P.length;
-const CONS=new Set(['やくそう','どくけしそう','まんげつそう','せかいじゅのは','いのりのゆびわ','けんじゃのいし','どくがのこな','まだらくもいと']);
+const CONS=new Set(["やくそう", "どくけしそう", "まんげつそう", "せかいじゅのは", "いのりのゆびわ", "けんじゃのいし", "どくがのこな", "まだらくもいと", "せいすい", "キメラのつばさ", "きえさりそう", "いのちのきのみ", "ちからのたね", "すばやさのたね", "スタミナのたね", "かしこさのたね", "ラックのたね"]);
+const SEED={'いのちのきのみ':[0,'さいだいＨＰ'],'ちからのたね':[2,'ちから'],'すばやさのたね':[3,'すばやさ'],'スタミナのたね':[4,'たいりょく'],'かしこさのたね':[5,'かしこさ'],'ラックのたね':[6,'うんのよさ']};
+let HOLY=0,HIDE=0;
 /* まほうつかい：元データに成長表が無いため、そうりょの表から仮生成(HP×.85 MP×1.25 ちから×.7 かしこさ+2) */
-D.job['ま']={t:D.job['そ'].t.map(r=>[Math.round(r[0]*.85),Math.round(r[1]*1.25),Math.round(r[2]*.7),r[3],r[4],r[5]+2,r[6]]),x:D.job['そ'].x,
- s:[[1,'メラ'],[3,'ヒャド'],[5,'ギラ'],[7,'イオ'],[8,'スカラ'],[10,'ボミオス'],[12,'バイキルト'],[14,'ベギラマ'],[16,'ヒャダルコ'],[18,'イオラ'],[20,'マホトラ'],[22,'メラミ'],[25,'スクルト'],[28,'メダパニ'],[30,'ヒャダイン'],[33,'マヒャド'],[36,'ベギラゴン'],[40,'メラゾーマ'],[45,'イオナズン']]};
+D.job['ま']=XD.mage;D.en.forEach((m,i)=>m.drop=XD.drop[i]);
 Object.assign(K,{w:'u',s:'d',a:'l',d:'r'});
 const stEl=$('#st'),JOB={ゆ:'ゆうしゃ',せ:'せんし',そ:'そうりょ',ま:'まほうつかい'};
 const locName=()=>{$('#lnm').textContent=place()};
@@ -716,7 +727,8 @@ const KM={u:'w',d:'s',l:'a',r:'d'};
 const onTown=()=>{const[x,y]=FD.pos();return FD.town&&x==FD.town[0]&&y==FD.town[1]};
 function fieldTurn(){return new Promise(res=>{const fin=v=>{FD.onStep=null;H=null;res(v)};
  FD.onBump=()=>{$('#lnm').textContent='カベ';clearTimeout(FD._bt);FD._bt=setTimeout(()=>{if($('#lnm').textContent=='カベ')locName()},500)};FD.onTurn=locName;
- FD.onStep=()=>{locName();autoSave();if(onTown())return fin('town');STEPS++;if(STEPS>=4&&Math.random()<.1+Math.min(.1,(STEPS-4)*.01))fin('enc')};
+ FD.onStep=()=>{locName();autoSave();if(onTown())return fin('town');if(HOLY>0)HOLY--;if(HIDE>0){HIDE--;return}STEPS++;if(STEPS>=4&&Math.random()<.1+Math.min(.1,(STEPS-4)*.01)){
+  if(HOLY>0){encounter();if(E.every(e=>lvOf(e)<avgLv())){E=[];STEPS=0;return}PREENC=1}fin('enc')}};
  H=k=>{if(k=='ok')fin('menu');else if(KM[k])FD.key(KM[k])}})}
 /* 変化があった時：全ウィンドウを消して、いちばん下のメッセージウィンドウに表示 */
 async function msg(...l){LOG=[];$('#ml').innerHTML=l.map(x=>`<div>${x}</div>`).join('');popMsg();await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});hideMsg()}
@@ -744,8 +756,8 @@ async function mItem(){let m=0;
    const L=p.inv;show(['cw','tw','lw']);
    const s=await choose($('#ll'),L,{cols:2,rows:4,arrow:'page',start:Math.min(li,L.length-1)});
    if(s<0)break;li=s;const idx=s,n=p.inv[idx];
-   if(n=='やくそう'||n=='せかいじゅのは'){const t=await pickAlly(['cw','tw','lw']);if(t){await useItem(p,{n,idx,a:t.a});draw()}}
-   else if(n=='けんじゃのいし'||n=='いのりのゆびわ'){await useItem(p,{n,idx});draw()}
+   if(['やくそう','せかいじゅのは','どくけしそう','まんげつそう'].includes(n)||SEED[n]){const t=await pickAlly(['cw','tw','lw']);if(t){await useItem(p,{n,idx,a:t.a});draw()}}
+   else if(['けんじゃのいし','いのりのゆびわ','せいすい','きえさりそう','キメラのつばさ'].includes(n)){await useItem(p,{n,idx});draw()}
    else await msg('ここでは つかえない！')}}}
 /* ちず：画面下半分の真ん中に開く。○か■で閉じる */
 async function mMap(){show(['cw','mpw']);const w=$('#mpw');w.style.zIndex=++ZT;FD.mini();
@@ -757,17 +769,21 @@ async function mSpell(){let m=0;
   let li=0;
   while(1){show(['cw','tw','lw']);const s=await choose($('#ll'),p.sp,{cols:2,rows:4,arrow:'page',start:Math.min(li,p.sp.length-1)});if(s<0)break;li=s;
    const nm=p.sp[s],sp=D.sp[nm];
-   if(!HEALF.includes(nm)){await msg('ここでは つかえない！');continue}
+   const TRV={'ルーラ':1,'リレミト':1,'トヘロス':1};
+   if(!HEALF.includes(nm)&&!TRV[nm]){await msg('ここでは つかえない！');continue}
    if(p.mp<mpCost(p,nm)){await msg('ＭＰが たりない！');continue}
+   if(TRV[nm]){p.mp-=mpCost(p,nm);await say(`${p.n}は ${nm}を となえた！`);
+    if(nm=='トヘロス'){HOLY=100;await say('せいなる ちからが みんなを つつんだ！')}else{FD.home();locName();await say('はじまりの ばしょに もどった！')}draw();continue}
    let o={};if(sp[1]=='味【単】'){const t=await pickAlly(['cw','tw','lw']);if(!t)continue;o={a:t.a}}
    await cast(p,nm,o);draw()}}}
 const SN=['ぶき','よろい','たて','かぶと'],AK=Object.keys(D.a),HI=AK.indexOf('あぶないみずぎ'),SI=AK.indexOf('かわのたて');
 const slotOf=n=>n in D.w?0:n in D.a?(AK.indexOf(n)<HI?3:AK.indexOf(n)<SI?1:2):-1;
+const canEq=(p,n)=>!XD.eq[n]||XD.eq[n][2].includes(p.j);
 async function mEquip(){let m=0;
  while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];let sl=0;
   while(1){show(['cw','tw','lw']);
    sl=await choose($('#ll'),p.eq.map((e,i)=>`<span style="display:inline-block;width:3.6em">${SN[i]}</span>${e||'ー'}`),{rows:4,start:sl});if(sl<0)break;
-   const cand=p.inv.map((n,i)=>[n,i]).filter(([n])=>slotOf(n)==sl),names=cand.map(c=>c[0]);if(p.eq[sl])names.push('はずす');
+   const cand=p.inv.map((n,i)=>[n,i]).filter(([n])=>slotOf(n)==sl&&canEq(p,n)),names=cand.map(c=>c[0]);if(p.eq[sl])names.push('はずす');
    if(!names.length){await msg('そうびできる ものが ない');continue}
    show(['cw','tw','lw','sw']);$('#sn').textContent=SN[sl];const r=await choose($('#sl'),names,{rows:Math.min(4,names.length),arrow:'page'});if(r<0)continue;
    const old=p.eq[sl];let nw='';if(r<cand.length){nw=cand[r][0];p.inv.splice(cand[r][1],1)}
@@ -793,9 +809,7 @@ async function mainMenu0(){let lc=0;
   const c=cm[ci];if(c=='どうぐ')await mItem();else if(c=='じゅもん')await mSpell();else if(c=='そうび')await mEquip();else if(c=='じょうたい')await mStat();else if(c=='ちず')await mMap();else if(c=='ひきつぎ')await mSave();else await town()}}
 /* よろずや・やど。品物と値段は仮 */
 /* よろずや：全アイテムを販売。値段は仮(既知の物はそのまま、他は 攻撃力/守備力×15) */
-const PRICE={'やくそう':10,'どくけしそう':8,'まんげつそう':20,'せかいじゅのは':500,'いのりのゆびわ':2500,'けんじゃのいし':5000,'どくがのこな':50,'まだらくもいと':40,
- 'ひのきのぼう':15,'こんぼう':35,'どうのつるぎ':100,'くさりがま':350,'てつのやり':750,'ぬののふく':20,'かわのぼうし':40,'かわのたて':60,'たびびとのふく':70,'かわのよろい':150,'てつかぶと':300};
-const pr=n=>PRICE[n]??(n in D.w?D.w[n]:D.a[n])*15;
+const pr=n=>{const d=XD.eq[n]||XD.it[n];if(d&&d[0])return d[0];if(d&&d[1])return Math.ceil(d[1]*4/3);return n in D.w?D.w[n]*15:n in D.a?D.a[n]*15:10};
 const SHOP={'ぶき':Object.keys(D.w).map(n=>[n,pr(n)]),'ぼうぐ':Object.keys(D.a).map(n=>[n,pr(n)]),'どうぐ':[...CONS].map(n=>[n,pr(n)])};
 async function inn(){const fee=1;
  show(['cw','gw']);gold();$('#cn').textContent=`やど　${fee}G`;const y=await choose($('#cl'),['とまる','やめる'],{rows:2});if(y!=0)return;
@@ -816,7 +830,7 @@ async function town(){let lc=0;const cw=$('#cw'),aw0=AWON,m0=stEl.classList.cont
   const c=await choose($('#cl'),['ぶき・ぼうぐ・どうぐ','うる','やど','でる'],{rows:4,start:lc});if(c<0||c==3)return;lc=c;
   if(c==0)await shop();else if(c==1)await sell();else await inn()}}finally{cw.style.width='';AWON=aw0;if(!m0)stEl.classList.remove('menu')}}
 /* うる：買値の3/4。そうび中の物は売れない(はずしてから) */
-const sellPr=n=>Math.max(1,Math.floor(pr(n)*3/4));
+const sellPr=n=>{const d=XD.eq[n]||XD.it[n];return d&&d[1]!=null?d[1]:Math.max(1,Math.floor(pr(n)*3/4))};
 async function sell(){let m=0;
  while(1){m=await pmem(['cw','gw'],m);if(m<0)return;const p=P[m];let li=0;
   while(1){if(!p.inv.length){await msg(`${p.n}は なにも もっていない`);break}
@@ -825,8 +839,8 @@ async function sell(){let m=0;
 /* ===== セーブ・引き継ぎ =====
  この端末への保存(localStorage)と、別の端末へ移すための引き継ぎコード */
 const SKEY='FrameQuestSave1';
-const saveData=()=>({v:1,P:P.map(p=>{const o={...p};if(o.mo){Object.assign(o,o.mo);delete o.mo}o.st={};o.gd=false;o.gone=0;return o}),GOLD,map:FD.save()});
-const applySave=d=>{P=d.P;GOLD=d.GOLD;FD.load(d.map);locName()};
+const saveData=()=>({v:2,HOLY,HIDE,P:P.map(p=>{const o={...p};if(o.mo){Object.assign(o,o.mo);delete o.mo}o.st={};o.gd=false;o.gone=0;return o}),GOLD,map:FD.save()});
+const applySave=d=>{P=d.P;GOLD=d.GOLD;HOLY=d.HOLY||0;HIDE=d.HIDE||0;FD.load(d.map);if((d.v||1)<2)P.filter(p=>p.j=='ま').forEach(p=>setLv(p,p.lv));locName()};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s/g,'')))));
 const lsGet=()=>{try{return localStorage.getItem(SKEY)}catch(_){return null}},lsSet=v=>{try{localStorage.setItem(SKEY,v);return true}catch(_){return false}};
 function codeBox(out,code){return new Promise(res=>{const o=document.createElement('div');o.id='cbx';const keep=H;H=null;
