@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #st.fm #f3d{display:block}#st.fm #fld{display:none}#st.fm #pw{display:none}
 /* フィールド：3D画面の下に場所名＋メッセージ欄 */
 #locw{display:none;left:1%;top:50.5%;width:83.5%;height:41%;z-index:0;padding:0}#st.fm #locw{display:block;border-color:transparent;background:transparent;box-shadow:none}
-#lnm{display:none;position:absolute;left:42.75%;top:46.3%;z-index:5;white-space:nowrap;color:var(--g);transform:translateX(-50%);border:.41cqw solid var(--g);border-radius:1.2cqw;background:#000;padding:.8cqw 2.4cqw;font-size:2.8cqw;line-height:1.35}
+#lnm{display:none;position:absolute;left:42.75%;top:46.3%;z-index:2147483600;white-space:nowrap;color:var(--g);transform:translateX(-50%);border:.41cqw solid var(--g);border-radius:1.2cqw;background:#000;padding:.8cqw 2.4cqw;font-size:2.8cqw;line-height:1.35}
 #st.fm #lnm{display:block}#lnm:empty,.t:empty{display:none!important}
 /* フィールドのメッセージ：大きいステータス枠と同じ大きさで、いちばん上に重ねて出す */
 #st.fm #mw{left:9.8%;width:66%;top:52.6%;bottom:auto;height:37.1%;min-height:0;z-index:2147483000!important}
@@ -106,12 +106,22 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #stw .sg{display:grid;grid-template-columns:repeat(4,auto);grid-auto-rows:1.35em;column-gap:1em;justify-content:space-between;height:auto!important}
 #spw{left:2.2%!important;bottom:2.2%!important}#spl{grid-template-rows:repeat(5,1.35em)!important;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;height:auto!important}
 #aw{top:auto!important;bottom:2.2%!important;height:auto!important}
-#mpw{left:15%!important;top:22.8%!important;width:55.5%!important}
+#mpw{left:14.1%!important;top:22.8%!important;width:57.2%!important}
 #bsw{display:none!important}
 #nw{left:34.5%;bottom:2.2%;min-width:20%}
-#pw{grid-template-columns:repeat(4,auto)!important;justify-content:space-evenly}#pw .pc b{position:relative!important;display:block;width:max-content;height:1.35em!important;line-height:1.35;margin-bottom:-1.35em;white-space:nowrap;padding:0 .2em;margin-left:-.2em}
+/* 上のステータス：人数に関係なくキャラの間隔は一定、全体を枠の中央に */
+#pw{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:max-content;justify-content:center;column-gap:7cqw}#pw .pc b{position:relative!important;display:block;width:max-content;height:1.35em!important;line-height:1.35;margin-bottom:-1.35em;white-space:nowrap;padding:0 .2em;margin-left:-.2em}
 .prw{display:inline-grid;grid-template-columns:7.5em 5em;column-gap:.6em;vertical-align:top}.prw>span:last-child{text-align:right}
 .ce{display:inline-block;white-space:nowrap;padding-right:1em;vertical-align:top}.ce:last-child{padding-right:0}
+/* 壁にぶつかった演出：場所名のウィンドウが一瞬光って揺れる */
+#lnm.bump{animation:bumpf .35s linear 1,bumps .35s linear 1}#f3d.bump{animation:bumps .35s linear 1}
+@keyframes bumpf{0%,30%{background:#b3b3b3;color:#000}31%,100%{background:#000;color:var(--g)}}
+@keyframes bumps{0%,100%{translate:0 0}15%{translate:0 -.45cqw}30%{translate:0 .45cqw}45%{translate:0 -.35cqw}60%{translate:0 .3cqw}75%{translate:0 -.2cqw}90%{translate:0 .1cqw}}
+.cg{display:grid;justify-content:start;height:auto!important}.cg>span{height:1.35em;white-space:nowrap;overflow:hidden}
+/* フィールドのウィンドウは中身の長さだけの幅に */
+#st.fm #cw,#st.fm #tw,#st.fm #lw,#st.fm #sw,#nw{min-width:0!important}
+/* 2列の一覧(呪文・道具など)は、これまでどおりウィンドウ幅で列を分ける */
+#st.fm #lw.mc{min-width:54%!important}.cg{width:100%}
 </style></head><body>
 <section class="screen">
 <div class="bar"><span class="ttl"></span></div>
@@ -241,8 +251,10 @@ function choose(box,items,o={}){return new Promise(res=>{
  const cur=b=>`<span class="c${b?' bk':''}" style="visibility:${b?'visible':'hidden'}">▶</span>`;
  const hide=()=>box.querySelectorAll('.c.bk').forEach(e=>e.classList.remove('bk'));
  const dr=()=>{let h=ar?`<span class="t" style="left:1em">${cur(i<0)}<svg viewBox="0 0 19 14" style="width:1.19em"><rect x="0" y="4.5" width="10" height="5"/><polygon points="8,0 19,7 8,14"/></svg></span>`:'';
-  for(let r=0;r<rows;r++){h+=`<div style="display:grid;grid-template-columns:repeat(${c},minmax(0,1fr))">`;for(let k=0;k<c;k++){const x=p*per+k*rows+r;h+=x<items.length?`<span>${cur(x==i)}${items[x]}</span>`:'<span></span>'}h+='</div>'}
-  box.innerHTML=h;alignCols(box);fit(win);o.on&&o.on(i)};dr();
+  /* 一覧全体を1つの表にする：列の幅は中身に合わせ(1列なら枠いっぱい)、どの行でも同じ幅 */
+  h+=`<div class="cg" style="grid-template-columns:${c>1?`repeat(${c},minmax(max-content,1fr))`:'minmax(0,1fr)'};column-gap:${c>1?'1.2em':0}">`;
+  for(let r=0;r<rows;r++)for(let k=0;k<c;k++){const x=p*per+k*rows+r;h+=x<items.length?`<span>${cur(x==i)}${items[x]}</span>`:'<span></span>'}h+='</div>';
+  box.innerHTML=h;if(win)win.classList.toggle('mc',c>1);alignCols(box);fit(win);o.on&&o.on(i)};dr();
  H=k=>{const q=i-p*per;
   const pF=p*per,pL=Math.min(pF+per-1,items.length-1);
   if(k=='u'){if(i<0)i=pL;else if(i>pF)i--;else i=ar?-1:pL}
@@ -262,7 +274,7 @@ async function selT(side,tg,base){let st0=0;const hist=[];while(1){const gl=grou
  if(r==-1&&hist.length){side=hist.pop();st0=-1;if(side=='e')drawEL();continue}
  if(r<0)return null;return side=='e'?{side,g:gl[r].g}:{side,a:r}}}
 /* サブメニューの枠線を、選んだコマンド行の位置に合わせる(参考映像の重なり方) */
-function placeSub(ci){const st=$('#st'),row=$('#cl').children[ci],sw=$('#sw');if(!row)return;sw.style.display='';
+function placeSub(ci){const st=$('#st'),row=$('#cl').querySelectorAll('.cg>span')[ci],sw=$('#sw');if(!row)return;sw.style.display='';
  const a=st.getBoundingClientRect(),r=row.getBoundingClientRect(),bw=parseFloat(getComputedStyle(sw).borderTopWidth)||0;
  const top=r.top+r.height/2-bw/2-a.top,cb=$('#cw').getBoundingClientRect().bottom-a.top;
  sw.style.top=(top/a.height*100)+'%';sw.style.minHeight=((cb-top)/a.height*100)+'%';$('#cl').querySelectorAll('.c').forEach(e=>e.style.visibility='hidden')}
@@ -735,7 +747,7 @@ const place=()=>onTown()?'よろず屋':'ダンジョン';
 const KM={u:'w',d:'s',l:'a',r:'d'};
 const onTown=()=>{const[x,y]=FD.pos();return FD.town&&x==FD.town[0]&&y==FD.town[1]};
 function fieldTurn(){return new Promise(res=>{const fin=v=>{FD.onStep=null;H=null;res(v)};
- FD.onBump=()=>{$('#lnm').textContent='壁';clearTimeout(FD._bt);FD._bt=setTimeout(()=>{if($('#lnm').textContent=='壁')locName()},500)};FD.onTurn=()=>{locName();setTimeout(autoSave,320)};
+ FD.onBump=()=>{const l=$('#lnm'),f=$('#f3d');l.textContent='壁';[l,f].forEach(x=>{x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')});clearTimeout(FD._bt);FD._bt=setTimeout(()=>{if($('#lnm').textContent=='壁')locName()},500)};FD.onTurn=()=>{locName();setTimeout(autoSave,320)};
  FD.onStep=()=>{locName();autoSave();if(onTown())return fin('town');if(HOLY>0)HOLY--;if(HIDE>0){HIDE--;return}STEPS++;if(STEPS>=4&&Math.random()<.1+Math.min(.1,(STEPS-4)*.01)){
   if(HOLY>0){encounter();if(E.every(e=>lvOf(e)<avgLv())){E=[];STEPS=0;return}PREENC=1}fin('enc')}};
  H=k=>{if(k=='ok')fin('menu');else if(KM[k])FD.key(KM[k])}})}
@@ -760,10 +772,10 @@ const pmem=(base,st)=>{show([...base,'tw']);return choose($('#tl'),P.map(p=>p.n)
 async function mItem(){let m=0;
  while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];let li=0;
   if(p.hp<=0){await msg(`${p.n}は 死んでいる`);continue}
-  while(1){if(!p.inv.length){show(['cw','tw','lw']);const lw=$('#lw');lw.style.zIndex=++ZT;$('#ll').innerHTML='<div></div>'.repeat(4);fit(lw);
+  while(1){if(!p.inv.length){show(['cw','tw','lw']);const lw=$('#lw');lw.style.zIndex=++ZT;lw.classList.add('mc');$('#ll').innerHTML='<div></div>'.repeat(5);fit(lw);
     await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});break}
    const L=p.inv;show(['cw','tw','lw']);
-   const s=await choose($('#ll'),L.map(dn),{cols:2,rows:4,arrow:'page',start:Math.min(li,L.length-1)});
+   const s=await choose($('#ll'),L.map(dn),{cols:2,rows:5,arrow:'page',start:Math.min(li,L.length-1)});
    if(s<0)break;li=s;const idx=s,n=p.inv[idx];
    show(['cw','tw','lw','sw']);$('#sn').textContent=dn(n);const act=await choose($('#sl'),['使う','渡す'],{rows:2});if(act<0)continue;
    if(act==1){$('#nn').textContent='誰に';const t=await pickAlly(['cw','tw','lw']);$('#nn').textContent='';if(!t)continue;const q=P[t.a];
@@ -774,14 +786,15 @@ async function mItem(){let m=0;
    else if(['けんじゃのいし','いのりのゆびわ','せいすい','きえさりそう','キメラのつばさ'].includes(n)){await useItem(p,{n,idx});draw()}
    else await msg('ここでは 使えない！')}}}
 /* ちず：画面下半分の真ん中に開く。○か■で閉じる */
-async function mMap(){show(['cw','mpw']);const w=$('#mpw');w.style.zIndex=++ZT;FD.mini();
+/* 地図は場所名タブよりも前に出す */
+async function mMap(){show(['cw','mpw']);const w=$('#mpw');w.style.zIndex=2147483700;FD.mini();
  await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}})}
 const HEALF=['ホイミ','ベホイミ','ベホマ','ベホマラー','ベホマズン','キアリー','キアリク','ザメハ','ザオラル','ザオリク'];
 async function mSpell(){let m=0;
  while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];
   if(p.hp<=0||!p.sp.length){await msg(p.hp<=0?`${p.n}は 死んでいる`:`${p.n}は 呪文を 覚えていない`);continue}
   let li=0;
-  while(1){show(['cw','tw','lw']);const s=await choose($('#ll'),p.sp,{cols:2,rows:4,arrow:'page',start:Math.min(li,p.sp.length-1)});if(s<0)break;li=s;
+  while(1){show(['cw','tw','lw']);const s=await choose($('#ll'),p.sp,{cols:2,rows:5,arrow:'page',start:Math.min(li,p.sp.length-1)});if(s<0)break;li=s;
    const nm=p.sp[s],sp=D.sp[nm];
    const TRV={'ルーラ':1,'リレミト':1,'トヘロス':1};
    if(!HEALF.includes(nm)&&!TRV[nm]){await msg('ここでは 使えない！');continue}
@@ -818,8 +831,8 @@ async function mStat(){let m=0;
 async function mainMenu(){stEl.classList.add('menu');try{await mainMenu0()}finally{stEl.classList.remove('menu');AWON=false}}
 async function mainMenu0(){let lc=0;
  while(1){draw();AWON=false;const cm=['道具','呪文','装備','状態','並び替え','地図','引継ぎ'];if(onTown())cm.push('町');
-  $('#cw').style.width='46%';show(['cw','gw']);gold();$('#cn').textContent='';
-  const ci=await choose($('#cl'),cm,{cols:2,rows:4,start:Math.min(lc,cm.length-1)});$('#cw').style.width='';if(ci<0){AWON=false;return}lc=ci;
+  show(['cw','gw']);gold();$('#cn').textContent='';
+  const ci=await choose($('#cl'),cm,{cols:2,rows:5,start:Math.min(lc,cm.length-1)});if(ci<0){AWON=false;return}lc=ci;
   const c=cm[ci];if(c=='道具')await mItem();else if(c=='呪文')await mSpell();else if(c=='装備')await mEquip();else if(c=='状態')await mStat();else if(c=='並び替え'){await pOrder(['cw']);draw();autoSave()}else if(c=='地図')await mMap();else if(c=='引継ぎ')await mSave();else await town()}}
 /* よろずや・やど。品物と値段は仮 */
 /* よろずや：全アイテムを販売。値段は仮(既知の物はそのまま、他は 攻撃力/守備力×15) */
@@ -835,7 +848,7 @@ async function shop(){stEl.classList.add('shop');try{await shop0()}finally{stEl.
 async function shop0(){let ci=0;const cats=Object.keys(SHOP);
  while(1){show(['cw','sw','gw']);gold();$('#sn').textContent='買う';ci=await choose($('#sl'),cats,{rows:3,start:ci});if(ci<0)return;
   const G=SHOP[cats[ci]];let li=0;
-  while(1){show(['cw','sw','lw','gw']);gold();const s=await choose($('#ll'),G.map(([n,p])=>prow(n,p)),{rows:4,arrow:'page',start:li});if(s<0)break;li=s;
+  while(1){show(['cw','sw','lw','gw']);gold();const s=await choose($('#ll'),G.map(([n,p])=>prow(n,p)),{rows:5,arrow:'page',start:li});if(s<0)break;li=s;
    const[n,p]=G[s];if(GOLD<p){await msg('ゴールドが 足りない！');continue}
    const m=await pmem(['cw','sw','lw']);if(m<0)continue;
    if(P[m].inv.length>=12){await msg('これ以上 持てない！');continue}
@@ -904,7 +917,7 @@ const sellPr=n=>{const d=XD.eq[n]||XD.it[n];return d&&d[1]!=null?d[1]:Math.max(1
 async function sell(){let m=0;
  while(1){m=await pmem(['cw','gw'],m);if(m<0)return;const p=P[m];let li=0;
   while(1){if(!p.inv.length){await msg(`${p.n}は 何も 持っていない`);break}
-   show(['cw','tw','lw','gw']);gold();const s=await choose($('#ll'),p.inv.map(n=>prow(n,sellPr(n))),{rows:4,arrow:'page',start:Math.min(li,p.inv.length-1)});if(s<0)break;li=s;
+   show(['cw','tw','lw','gw']);gold();const s=await choose($('#ll'),p.inv.map(n=>prow(n,sellPr(n))),{rows:5,arrow:'page',start:Math.min(li,p.inv.length-1)});if(s<0)break;li=s;
    const n=p.inv[s],v=sellPr(n);p.inv.splice(s,1);GOLD=Math.min(GMAX,GOLD+v);gold();await msg(`${dn(n)}を ${v}ゴールドで 売った！`)}}}
 /* ===== セーブ・引き継ぎ =====
  この端末への保存(localStorage)と、別の端末へ移すための引き継ぎコード */
@@ -950,6 +963,8 @@ $('#dbgb').addEventListener('click',()=>{if($('#cbx'))return;const keep=H;H=null
  o.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
   if(a=='ok'){o.querySelectorAll('input[data-i]').forEach(x=>{const v=parseInt(x.value);if(v)setLv(P[+x.dataset.i],v)});draw();renderAw();autoSave()}
   o.remove();H=keep})});
+/* 壁の演出が終わったら印を外す(外さないと、戦闘から戻ってタブが再表示されたときに演出がもう一度動く) */
+['#lnm','#f3d'].forEach(q=>$(q).addEventListener('animationend',e=>{if(e.animationName=='bumps')e.currentTarget.classList.remove('bump')}));
 addEventListener('pagehide',()=>autoSave());document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')autoSave()});
 main();
 </script></body></html>
