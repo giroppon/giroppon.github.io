@@ -41,13 +41,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @keyframes bl{50%{background:var(--g);color:#000}}
 .sq.fl{animation:fl .45s linear 1}@keyframes fl{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
 #st.sk{animation:sk .4s linear 1}@keyframes sk{0%,100%{transform:none}12%{transform:translate(-.7cqw,.4cqw)}24%{transform:translate(.7cqw,-.4cqw)}36%{transform:translate(-.7cqw,-.4cqw)}48%{transform:translate(.7cqw,.4cqw)}60%{transform:translate(-.5cqw,.3cqw)}72%{transform:translate(.5cqw,-.3cqw)}84%{transform:translate(-.3cqw,.2cqw)}}
-#cl,#ll,#tl,#el,#sl,#al,#spl,#nl{overflow:hidden;height:auto!important}
-#cw{left:1.4%;top:62%;width:26.8%;font-size:3.2cqw;padding-right:1.6cqw}
+#cl,#ll,#tl,#el,#sl,#al,#spl,#nl,#bl{overflow:hidden;height:auto!important}
+#cw{left:1.4%;top:65.5%;width:26.8%;font-size:3.2cqw;padding-right:1.6cqw}
 #sw{left:1.4%;top:66%;width:33.8%;font-size:3.2cqw}
 #sw .t{left:calc(1.6cqw + .7em)}
-#lw{left:15.7%;top:62%;width:54.8%;font-size:3.2cqw;padding-right:1.6cqw}
-#tw{left:57.7%;top:62%;width:26.8%;font-size:3.2cqw}
-#ew{left:29.4%;top:62%;width:55.1%;font-size:3.2cqw}
+#lw{left:15.7%;top:65.5%;width:54.8%;font-size:3.2cqw;padding-right:1.6cqw}
+#tw{left:57.7%;top:65.5%;width:26.8%;font-size:3.2cqw}
+#ew{left:29.4%;top:65.5%;width:55.1%;font-size:3.2cqw}
 #mw{left:1%;top:62%;width:83.5%;height:calc(6.75em + 3.9cqw);overflow:hidden;z-index:100000!important}
 /* 十字キー：中央寄せ、■は▼の左隣 */
 #pad{--b:min(22vw,84px);--bh:min(16vw,62px);flex:none;display:grid;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(3,var(--bh));gap:2.2vw;justify-content:center;margin:3vh auto 0}
@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #st.fm #f3d{display:block}#st.fm #fld{display:none}#st.fm #pw{display:none}
 /* フィールド：3D画面の下に場所名＋メッセージ欄 */
 #locw{display:none;left:1%;top:50.5%;width:83.5%;height:41%;z-index:0;padding:0}#st.fm #locw{display:block;border-color:transparent;background:transparent;box-shadow:none}
-#lnm{display:none;position:absolute;left:42.75%;top:46.3%;z-index:2147483600;white-space:nowrap;color:var(--g);transform:translateX(-50%);border:.41cqw solid var(--g);border-radius:1.2cqw;background:#000;padding:.8cqw 2.4cqw;font-size:2.8cqw;line-height:1.35}
+#lnm{display:none;position:absolute;left:42.75%;top:46.3%;z-index:2147483600;white-space:nowrap;overflow:hidden;color:var(--g);transform:translateX(-50%);border:.41cqw solid var(--g);border-radius:1.2cqw;background:#000;padding:.8cqw 1.4cqw;font-size:2.8cqw;line-height:1.35;width:10em;box-sizing:content-box;text-align:left}
 #st.fm #lnm{display:block}#lnm:empty,.t:empty{display:none!important}
 /* フィールドのメッセージ：大きいステータス枠と同じ大きさで、いちばん上に重ねて出す */
 #st.fm #mw{left:9.8%;width:66%;top:52.6%;bottom:auto;height:37.1%;min-height:0;z-index:2147483000!important}
@@ -97,8 +97,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 /* 戦闘中は背景の3Dを暗く(枠線はそのまま) */
 #f3d::after{content:'';position:absolute;inset:.41cqw;border-radius:.7cqw;background:rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s}#st:not(.fm) #f3d::after{opacity:1}
 #fld{top:22.8%!important;height:36.5%!important;z-index:1}
-#mw{top:62%;height:37%}
-#locw{top:62%!important;height:37%!important}#st.fm #locw{border-color:var(--g)!important;background:#000!important}
+#mw{left:13.5%;width:58.5%;top:63.2%;height:34.6%}
+#locw{top:62%!important;height:37%!important}#st.fm #locw{border-color:transparent!important;background:transparent!important}
 #lnm,#gw{top:56.6%!important}
 #st.fm #mw{left:1%!important;width:83.5%!important;top:62%!important;height:37%!important}
 #st.fm #cw,#st.fm #tw,#st.fm #lw,#st.fm #sw{bottom:2.2%!important}
@@ -124,6 +124,21 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 /* 2列の一覧(呪文・道具など)は、これまでどおりウィンドウ幅で列を分ける */
 #st.fm #lw.mc{min-width:54%!important}.cg{width:100%}
 #st.fm #sw.nx{left:24.5%}#st.fm.spx #lw{left:34%}#st.fm.spx #lw.mc{min-width:48%!important}
+/* フィールドのメニュー：A(左)とB(右)を並べる。どちらも大きさ固定 */
+#st.fm.menu #cw{left:2.2%!important;width:32%!important;top:63.2%!important;bottom:auto!important;height:34.6%!important;min-width:0!important}
+#bw{left:35%;right:16.7%;top:67.7%;height:30.1%}
+#cw .am{padding-top:1.35em;padding-left:1em}#st:not(.fm) #ml{margin-top:1.35em;padding-left:1em;height:5.4em!important;overflow:hidden}
+/* 戦闘のメッセージ：枠に入らないときは スペースの所で改行 */
+#st:not(.fm) #ml div{white-space:normal!important;height:auto!important;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.am,.am div{white-space:normal!important;height:auto!important;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#st.fm.menu #stw,#st.fm.menu #spw{z-index:50}
+/* 戦闘のコマンド入力中は、場所名のタブに誰の番かを出す */
+/* 戦闘の名前タブ：敵の画面(3D・敵)より上、コマンドや敵一覧・呪文などのウィンドウより下 */
+#st:not(.fm) #lnm{display:block;z-index:2147483600}#st:not(.fm) #cw,#st:not(.fm) #ew,#st:not(.fm) #lw,#st:not(.fm) #tw,#st:not(.fm) #sw{z-index:3}
+/* 普段のウィンドウA(中央)。メニューを開くと左へ縮みながら移動する */
+#st.fm:not(.menu) #cw{left:13.5%!important;width:58.5%!important;top:63.2%!important;bottom:auto!important;height:34.6%!important;min-width:0!important}
+#st.fm #cw{transition:left .25s ease,width .25s ease}
+/* 地図の開放率(地図の右下に飛び出す小窓) */
+#rw{left:72%;bottom:2.4%;width:12.3%;z-index:2147483700!important;text-align:right}#rw div{text-align:left}
 </style></head><body>
 <section class="screen">
 <div class="bar"><span class="ttl"></span></div>
@@ -136,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <div class="w" id="tw"><span class="t" id="tn"></span><div id="tl"></div></div>
 <div class="w" id="ew"><div id="el"></div></div>
 <div class="w" id="sw"><span class="t" id="sn">呪文</span><div id="sl"></div></div>
-<div class="w" id="mw"><div id="ml"></div></div><div id="f3d"><canvas id="fc" width="960" height="315"></canvas></div><div class="w" id="mpw" style="display:none"><canvas id="fm" width="240" height="240"></canvas></div><div class="w" id="stw" style="display:none"></div><div class="w" id="gw" style="display:none"></div><div class="w" id="bsw"><div id="bsl"></div></div><div class="w" id="spw" style="display:none"><span class="t">呪文</span><div id="spl"></div></div><div class="w" id="nw" style="display:none"><span class="t" id="nn"></span><div id="nl"></div></div><div class="w" id="aw" style="display:none"><div id="al"></div></div>
+<div class="w" id="mw"><div id="ml"></div></div><div id="f3d"><canvas id="fc" width="960" height="315"></canvas></div><div class="w" id="mpw" style="display:none"><canvas id="fm" width="240" height="240"></canvas></div><div class="w" id="stw" style="display:none"></div><div class="w" id="gw" style="display:none"></div><div class="w" id="bsw"><div id="bsl"></div></div><div class="w" id="spw" style="display:none"><span class="t">呪文</span><div id="spl"></div></div><div class="w" id="rw" style="display:none"></div><div class="w" id="bw" style="display:none"><div id="bl"></div></div><div class="w" id="nw" style="display:none"><span class="t" id="nn"></span><div id="nl"></div></div><div class="w" id="aw" style="display:none"><div id="al"></div></div>
 </div></div>
 <div id="pad"><button class="u" data-k="u"><svg viewBox="0 0 10 10"><polygon points="5,1 9.5,9 .5,9"/></svg></button><button class="l" data-k="l"><svg viewBox="0 0 10 10"><polygon points="1,5 9,.5 9,9.5"/></svg></button><button class="ok" data-k="ok"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.3"/></svg></button><button class="r" data-k="r"><svg viewBox="0 0 10 10"><polygon points="9,5 1,.5 1,9.5"/></svg></button><button class="no" data-k="no"><svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8"/></svg></button><button class="dn" data-k="d"><svg viewBox="0 0 10 10"><polygon points="5,9 9.5,1 .5,1"/></svg></button><button class="dbg" id="dbgb" aria-label="デバッグ">≡</button></div>
 </div>
@@ -235,14 +250,16 @@ function draw(hl){const dd=P.some(p=>p.hp<=0),lo=P.some(p=>p.hp>0&&p.hp<=p.mhp*.
  $('#pw').innerHTML=P.map(p=>`<div class="pc"><b>${p.n}</b><div>H${String(p.hp).padStart(4)}</div><div>M${String(p.mp).padStart(4)}</div><div>${JK[p.j]}:${mark(p)}</div></div>`).join('');
  const gp=[];E.forEach(e=>{(gp[e.g]=gp[e.g]||{n:e.bn,l:[]}).l.push(e)});
  $('#fld').innerHTML=gp.map((G,i)=>G&&alive(G.l).length?`<div class="gp ${hl===i?'sel':''}"><div class="row">${G.l.map(e=>`<div class="sq ${e.hp<=0||e.gone?'d':''}" data-i="${E.indexOf(e)}" style="width:${(e.w||40)*.33}cqw;height:${Math.min(20,(e.w||40)*.33)}cqw;font-size:${(e.w||40)<30?1.5:(e.w||40)<40?1.8:2.2}cqw">${G.n}</div>`).join('')}</div></div>`:'').join('')}
-function show(m){if($('#st').classList.contains('fm')&&$('#st').classList.contains('menu')&&!m.includes('gw')){m=[...m,'gw'];gold()}if(AWON&&$('#st').classList.contains('fm')&&m.includes('cw')&&!m.includes('aw'))m=[...m,'aw'];['cw','sw','lw','tw','ew','mw','mpw','stw','gw','aw','spw','bsw','nw'].forEach(i=>$('#'+i).style.display='none');m.forEach(i=>$('#'+i).style.display='')}
+function show(m){if($('#st').classList.contains('fm')&&$('#st').classList.contains('menu')&&!m.includes('gw')){m=[...m,'gw'];gold()}if(AWON&&$('#st').classList.contains('fm')&&m.includes('cw')&&!m.includes('aw'))m=[...m,'aw'];['cw','sw','lw','tw','ew','mw','mpw','stw','gw','aw','spw','bsw','nw','bw','rw'].forEach(i=>$('#'+i).style.display='none');m.forEach(i=>$('#'+i).style.display='')}
 const elItem=g=>`<span class="eli"><span>${g.n}　</span><span class="fl">${'━'.repeat(30)}</span><span class="en">　${g.c}</span></span>`;
 const drawEL=()=>{$('#el').innerHTML=groups().map(g=>`<div><span class="c" style="visibility:hidden">▶</span>${elItem(g)}</div>`).join('')};
 const BN={'炎息':'火炎の息','火息':'火の息','激炎':'激しい炎','冷息':'冷たい息','氷息':'氷の息','吹雪':'凍える吹雪','凍波':'凍てつく波動','毒息':'毒の息','甘息':'甘い息','焼息':'焼けつく息'};
-function say(t){const fm=$('#st').classList.contains('fm');LOG.push(t);if(LOG.length>(fm?3:4))LOG.shift();draw();$('#ml').innerHTML=LOG.map(l=>`<div>${l}</div>`).join('');if(fm)popMsg();else show(['mw']);
+function say(t){const fm=$('#st').classList.contains('fm');LOG.push(t);if(LOG.length>(fm?3:4))LOG.shift();draw();$('#ml').innerHTML=LOG.map(l=>`<div>${l}</div>`).join('');if(fm)aMsg(LOG);else{show(['mw']);
+ /* 戦闘：表示枠は4行。入りきらなければ 古い文から上へ消えていく(下から送り出す) */
+ const l=$('#ml');while(LOG.length>1&&l.scrollHeight>l.clientHeight+1){LOG.shift();l.innerHTML=LOG.map(x=>`<div>${x}</div>`).join('')}}
  const my=run;return new Promise(r=>{const to=setTimeout(d,650);function d(){clearTimeout(to);if(my!==run)return;H=null;r()}H=k=>k=='ok'&&d()})}
 /* フィールドのメッセージ：最前面に出して、用が済んだら消す */
-const popMsg=()=>{const m=$('#mw');m.style.display='';m.style.zIndex=2147483000},hideMsg=()=>{$('#mw').style.display='none';$('#ml').innerHTML='';LOG=[]},
+const popMsg=()=>{const m=$('#mw');m.style.display='';m.style.zIndex=2147483000},hideMsg=()=>{$('#mw').style.display='none';$('#ml').innerHTML='';LOG=[];if(inMenu()&&$('#cl .am'))drawA();else if(!inMenu()&&$('#st').classList.contains('fm'))idleA()},
  idleMsg=hideMsg;
 const waitOk=()=>new Promise(r=>H=k=>{if(k=='ok'){H=null;r()}});
 /* 一覧の要素(名前・職業・レベル・値段など)を列にして、行ごとに縦をそろえる */
@@ -274,19 +291,20 @@ async function selT(side,tg,base){let st0=0;const hist=[];while(1){const gl=grou
  show([...keep,side=='e'?'ew':'tw']);
  const items=side=='e'?gl.map(elItem):P.map(p=>p.n);
  const r=await choose($(side=='e'?'#el':'#tl'),items,{rows:side=='e'?items.length:4,arrow:tg?'toggle':'none',start:st0});
- if(r==-2){hist.push(side);side=side=='e'?'a':'e';st0=-1;continue}
+ if(r==-2){if(hist.length){side=hist.pop();st0=-1;if(side=='e')drawEL();continue}/* 切り替え後にもう一度矢印＝キャンセルと同じ(元の側に戻る) */
+  hist.push(side);side=side=='e'?'a':'e';st0=-1;continue}
  if(r==-1&&hist.length){side=hist.pop();st0=-1;if(side=='e')drawEL();continue}
  if(r<0)return null;return side=='e'?{side,g:gl[r].g}:{side,a:r}}}
 /* サブメニューの枠線を、選んだコマンド行の位置に合わせる(参考映像の重なり方) */
 function placeSub(ci){const st=$('#st'),row=$('#cl').querySelectorAll('.cg>span')[ci],sw=$('#sw');if(!row)return;sw.style.display='';
  const a=st.getBoundingClientRect(),r=row.getBoundingClientRect(),bw=parseFloat(getComputedStyle(sw).borderTopWidth)||0;
  const top=r.top+r.height/2-bw/2-a.top,cb=$('#cw').getBoundingClientRect().bottom-a.top;
- sw.style.top=(top/a.height*100)+'%';sw.style.minHeight=((cb-top)/a.height*100)+'%';$('#cl').querySelectorAll('.c').forEach(e=>e.style.visibility='hidden')}
+ sw.style.top=(top/a.height*100)+'%';sw.style.minHeight='0';$('#cl').querySelectorAll('.c').forEach(e=>e.style.visibility='hidden')}
 /* 入力中の一時メッセージ：表示して消えたら履歴に残さない */
 async function note(t){LOG=[];await say(t);LOG=[];$('#ml').innerHTML=''}
 async function input(p){let lc=0,lcat=0,lsp=0,lit=0;
  cmd:while(true){const cm=['戦う'];if(p.sp.length)cm.push('呪文');cm.push('防御','道具');if(p===P[0])cm.push('逃げる');
-  show(['cw','ew']);$('#cn').textContent=p.n;drawEL();
+  show(['cw','ew']);$('#cn').textContent='';setL(p.n);drawEL();
   const ci=await choose($('#cl'),cm,{rows:cm.length,start:Math.min(lc,cm.length-1)});if(ci<0)return -1;lc=ci;const c=cm[ci];
   if(c=='戦う'){const t=await selT('e',true,['cw','ew']);if(t)return{t:'atk',...t};continue}
   if(c=='防御')return{t:'def'};
@@ -296,7 +314,7 @@ async function input(p){let lc=0,lcat=0,lsp=0,lit=0;
    const cats=spCats(p);
    const sage=cats.length>1;
    cat:while(true){let list=p.sp,base=['cw','ew','lw'];
-    if(sage){placeSub(ci);show(['cw','sw','ew']);
+    if(sage){$('#sn').textContent='';placeSub(ci);show(['cw','sw','ew']);
      const q=await choose($('#sl'),cats.map(x=>x[0]),{rows:cats.length,start:lcat});if(q<0)continue cmd;
      if(q!==lcat)lsp=0;lcat=q;list=p.sp.filter(s=>D.sp[s][3]==cats[q][1]);base=['cw','ew','sw','lw']}
     while(true){show(base);const s=await choose($('#ll'),list,{cols:2,arrow:'page',start:lsp<list.length?lsp:0});
@@ -505,12 +523,13 @@ let PREENC=0;
 async function fight(){const my=++run;RES='';{if(!PREENC)encounter();PREENC=0;BX=0;BG=0;e_run=0;runN=0;fog=0;P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.st={};p.gd=false;p.gone=0});draw();show(['mw']);LOG=[];
   for(const g of groups())await say(`${g.n}が ${g.c}匹 現れた！`);
   while(alive(E).length&&partyOK()&&!e_run){
-   const acts=[];FOCUS={};
+   const acts=[];FOCUS={};stEl.classList.add('cmd');
    for(let i=0;i<P.length;){const p=P[i];
     if(!canIn(p)){acts[i]=null;i++;continue}
     const a=await input(p);
     if(a===-1){let j=i-1;while(j>=0&&!canIn(P[j]))j--;if(j>=0)i=j;continue}
     acts[i]=a;if(a&&a.t=='run')break;i++}
+   stEl.classList.remove('cmd');setL('バトル！');
    const q=[];P.forEach((p,i)=>q.push({u:p,a:acts[i],s:p.agi*(p.st.sp||1)*(R(50,100)/100)}));
    E.forEach(e=>{if(e.hp<=0||e.gone)return;parsePat(e);const n=R(e._n[0],e._n[1]);for(let k=0;k<n;k++)q.push({u:e,a:null,s:e.agi*(e.st.sp||1)*(R(50,100)/100)})});
    q.sort((x,y)=>y.s-x.s);
@@ -730,6 +749,7 @@ function key(k){
 Object.assign(API,{key,draw,mini,pos:()=>[Math.round(st.x),Math.round(st.y)],
  newMap(){gen();place();const d=((Math.round(st.a/(Math.PI/2))%4)+4)%4;API.town=[start[0]+DX[d],start[1]+DY[d]];G[2*API.town[1]+1][2*API.town[0]+1]='*';build();draw()},
  home(){st={x:start[0],y:start[1],a:st.a};draw()},
+ rate(){let n=0,v=0;for(let j=0;j<HC;j++)for(let i=0;i<WC;i++)if(G[2*j+1][2*i+1]!=='X'){n++;if(seen.has(sk(i,j)))v++}return n?Math.max(v?1:0,Math.floor(v*100/n)):0},
  save(){return{G:G.map(r=>r.join('')),start:[...start],town:API.town,seen:[...seen],st:{x:Math.round(st.x),y:Math.round(st.y),a:Math.round(st.a/(Math.PI/2))*(Math.PI/2)}}},
  load(d){G.length=0;d.G.forEach(r=>G.push(r.split('')));start=d.start;API.town=d.town;seen.clear();d.seen.forEach(k=>seen.add(k));st={...d.st};build();draw()}});
 return API})();
@@ -746,17 +766,20 @@ D.job['ま']=XD.mage;Object.assign(D.job,{"ぶ":{"t":[[12,0,15,10,5,4,1],[16,0,1
 Object.assign(K,{w:'u',s:'d',a:'l',d:'r'});
 const stEl=$('#st'),JOB=JN;
 const locName=()=>{$('#lnm').textContent=place()};
-const fmode=()=>{stEl.classList.add('fm');stEl.classList.remove('menu');E=[];draw();show([]);idleMsg();locName();showBig()},bmode=()=>stEl.classList.remove('fm');
+/* 普段のウィンドウAの説明文(のちに階や場所で変える想定) */
+const AREA={'ダンジョン':['遺跡のダンジョンに いる','あたりは 暗く湿っていて カビくさい'],'よろず屋':['よろず屋の 前に いる']};
+const idleA=()=>{if(!P.length)return;aMsg([`${P[0].n}${P.length>1?'たち':''}は`,...(AREA[place()]||AREA['ダンジョン'])])};
+const fmode=()=>{stEl.classList.add('fm');stEl.classList.remove('menu');E=[];draw();show(['cw']);$('#cn').textContent='';idleMsg();locName();showBig();idleA()},bmode=()=>stEl.classList.remove('fm');
 const place=()=>onTown()?'よろず屋':'ダンジョン';
 const KM={u:'w',d:'s',l:'a',r:'d'};
 const onTown=()=>{const[x,y]=FD.pos();return FD.town&&x==FD.town[0]&&y==FD.town[1]};
 function fieldTurn(){return new Promise(res=>{const fin=v=>{FD.onStep=null;H=null;res(v)};
  FD.onBump=()=>{const l=$('#lnm'),f=$('#f3d');l.textContent='壁';[l,f].forEach(x=>{x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump')});clearTimeout(FD._bt);FD._bt=setTimeout(()=>{if($('#lnm').textContent=='壁')locName()},500)};FD.onTurn=()=>{locName();setTimeout(autoSave,320)};
- FD.onStep=()=>{locName();autoSave();if(onTown())return fin('town');if(HOLY>0)HOLY--;if(HIDE>0){HIDE--;return}STEPS++;if(STEPS>=4&&Math.random()<.1+Math.min(.1,(STEPS-4)*.01)){
+ FD.onStep=()=>{locName();idleA();autoSave();if(onTown())return fin('town');if(HOLY>0)HOLY--;if(HIDE>0){HIDE--;return}STEPS++;if(STEPS>=4&&Math.random()<.1+Math.min(.1,(STEPS-4)*.01)){
   if(HOLY>0){encounter();if(E.every(e=>lvOf(e)<avgLv())){E=[];STEPS=0;return}PREENC=1}fin('enc')}};
  H=k=>{if(k=='ok')fin('menu');else if(KM[k])FD.key(KM[k])}})}
 /* 変化があった時：全ウィンドウを消して、いちばん下のメッセージウィンドウに表示 */
-async function msg(...l){draw();LOG=[];$('#ml').innerHTML=l.map(x=>`<div>${x}</div>`).join('');popMsg();await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});hideMsg()}
+async function msg(...l){draw();LOG=[];$('#ml').innerHTML=l.map(x=>`<div>${x}</div>`).join('');if($('#st').classList.contains('fm'))aMsg(l);else popMsg();await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});hideMsg()}
 const GMAX=99999999;
 const gold=()=>{GOLD=Math.min(GMAX,GOLD);$('#gw').innerHTML=`<div>${GOLD} G</div>`};
 /* 仲間に使う：名前・HP・MP・Lv(状態)を縦に揃えて表示して選ぶ */
@@ -773,108 +796,130 @@ function renderAw(){const w=$('#aw');$('#al').innerHTML=awItems().map(x=>`<div><
 /* 仲間に使う：ステータスウィンドウを最前面にして選ぶ */
 async function pickAlly(base){show([...base,'nw']);const r=await choose($('#nl'),P.map(p=>p.n),{rows:4});return r<0?null:{a:r}}
 const pmem=(base,st)=>{show([...base,'tw']);return choose($('#tl'),P.map(p=>p.n),{rows:4,start:st||0})};
+/* ===== フィールドのメニュー(マイト・アンド・マジック方式) =====
+ ウィンドウA(左)：コマンド。行動の結果(効果の説明)もここに出す
+ ウィンドウB(右)：選ぶものはすべてここ(仲間・道具・呪文・はい/いいえ…)。大きさは固定
+ 場所名のタブ：いま何を選んでいるか(誰の道具？／薬草 など)を出す */
+let ACM=null;
+const setL=t=>{$('#lnm').textContent=t};
+/* カーソルを動かさない一覧の表示(選んだ行に▶を残す) */
+function paint(box,items,o={},sel=-1){const c=o.cols||1,rows=o.rows||5,per=c*rows,p=sel>0?Math.floor(sel/per):0;
+ let h=`<div class="cg" style="grid-template-columns:${c>1?`repeat(${c},minmax(max-content,1fr))`:'minmax(0,1fr)'};column-gap:${c>1?'1.2em':0}">`;
+ for(let r=0;r<rows;r++)for(let k=0;k<c;k++){const x=p*per+k*rows+r;h+=x<items.length?`<span><span class="c" style="visibility:${x==sel?'visible':'hidden'}">▶</span>${items[x]}</span>`:'<span></span>'}
+ box.innerHTML=h+'</div>';alignCols(box)}
+const drawA=()=>{if(ACM)paint($('#cl'),ACM.items,ACM.o,ACM.idx)};
+/* ウィンドウAに文章を出す(行動の結果など) */
+function aMsg(lines){$('#cl').innerHTML=`<div class="am">${lines.map(l=>`<div>${l}</div>`).join('')}</div>`;const w=$('#cw');w.style.display='';w.style.zIndex=++ZT}
+const inMenu=()=>$('#st').classList.contains('fm')&&$('#st').classList.contains('menu');
+/* 結果を読んだら決定で閉じる */
+async function ack(){if(!$('#cl .am'))return;await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});hideMsg()}
+const showMM=(...x)=>show(['cw','bw',...x]);
+async function askB(title,items,o={}){setL(title);showMM(...(o.more||[]));return choose($('#bl'),items,{rows:5,...o})}
+const PN=()=>P.map(p=>p.n);
+const who=(title,start=0)=>askB(title,PN(),{rows:4,start});
+const blankB=t=>{setL(t);showMM();paint($('#bl'),[],{rows:5})};
+const FLD_TGT=n=>['やくそう','せかいじゅのは','どくけしそう','まんげつそう'].includes(n)||SEED[n],FLD_SELF=['けんじゃのいし','いのりのゆびわ','せいすい','きえさりそう','キメラのつばさ'];
 async function mItem(){let m=0;
- while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];let li=0;
+ while(1){m=await who('誰の道具？',m);if(m<0)return;const p=P[m];let li=0;
   if(p.hp<=0){await msg(`${p.n}は 死んでいる`);continue}
-  while(1){if(!p.inv.length){show(['cw','tw','lw']);const lw=$('#lw');lw.style.zIndex=++ZT;lw.classList.add('mc');$('#ll').innerHTML='<div></div>'.repeat(5);fit(lw);
-    await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}});break}
-   const L=p.inv;show(['cw','tw','lw']);
-   const s=await choose($('#ll'),L.map(dn),{cols:2,rows:5,arrow:'page',start:Math.min(li,L.length-1)});
-   if(s<0)break;li=s;const idx=s,n=p.inv[idx];
-   show(['cw','tw','lw','sw']);$('#sn').textContent=dn(n);const act=await choose($('#sl'),['使う','渡す'],{rows:2});if(act<0)continue;
-   if(act==1){$('#nn').textContent='誰に';const t=await pickAlly(['cw','tw','lw']);$('#nn').textContent='';if(!t)continue;const q=P[t.a];
+  while(1){if(!p.inv.length){blankB(`${p.n}の道具`);await msg(`${p.n}は 何も 持っていない`);break}
+   const s=await askB(`${p.n}の道具`,p.inv.map(dn),{cols:2,rows:5,arrow:'page',start:Math.min(li,p.inv.length-1)});if(s<0)break;li=s;const idx=s,n=p.inv[idx];
+   const act=await askB(dn(n),['使う','渡す']);if(act<0)continue;
+   if(act==1){const t=await who(`${dn(n)}を 誰に渡す？`,m);if(t<0)continue;const q=P[t];
     if(q===p){await msg(`${p.n}は ${dn(n)}を 持ち直した`);continue}
     if(q.inv.length>=12){await msg(`${q.n}は もう 持てない！`);continue}
     p.inv.splice(idx,1);q.inv.push(n);await msg(`${p.n}は ${q.n}に ${dn(n)}を 渡した`);continue}
-   if(['やくそう','せかいじゅのは','どくけしそう','まんげつそう'].includes(n)||SEED[n]){const t=await pickAlly(['cw','tw','lw']);if(t){await useItem(p,{n,idx,a:t.a});draw()}}
-   else if(['けんじゃのいし','いのりのゆびわ','せいすい','きえさりそう','キメラのつばさ'].includes(n)){await useItem(p,{n,idx});draw()}
+   if(FLD_TGT(n)){const t=await who(`${dn(n)}を 誰に使う？`,m);if(t<0)continue;await useItem(p,{n,idx,a:t});draw();await ack()}
+   else if(FLD_SELF.includes(n)){await useItem(p,{n,idx});draw();await ack()}
    else await msg('ここでは 使えない！')}}}
-/* ちず：画面下半分の真ん中に開く。○か■で閉じる */
-/* 地図は場所名タブよりも前に出す */
-async function mMap(){show(['cw','mpw']);const w=$('#mpw');w.style.zIndex=2147483700;FD.mini();
+async function mMap(){setL('地図');$('#rw').innerHTML=`<div>開放率</div><div style="text-align:right">${FD.rate()}%</div>`;showMM('mpw','rw');const w=$('#mpw');w.style.zIndex=2147483700;FD.mini();
  await new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r()}})}
 const HEALF=['ホイミ','ベホイミ','ベホマ','ベホマラー','ベホマズン','キアリー','キアリク','ザメハ','ザオラル','ザオリク'];
 async function mSpell(){let m=0;
- while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];
+ while(1){m=await who('誰が唱える？',m);if(m<0)return;const p=P[m];
   if(p.hp<=0||!p.sp.length){await msg(p.hp<=0?`${p.n}は 死んでいる`:`${p.n}は 呪文を 覚えていない`);continue}
   const cats=spCats(p);let ci=0;
-  while(1){let list=p.sp,base=['cw','tw','lw'];
-  if(cats.length>1){show(['cw','tw','sw']);$('#sn').textContent='呪文';$('#sw').classList.add('nx');stEl.classList.add('spx');const q=await choose($('#sl'),cats.map(x=>x[0]),{rows:cats.length,start:ci});if(q<0){$('#sw').classList.remove('nx');stEl.classList.remove('spx');break}ci=q;
-   list=p.sp.filter(x=>D.sp[x][3]==cats[q][1]);base=['cw','tw','sw','lw']}
-  let li=0;
-  while(1){show(base);const s=await choose($('#ll'),list,{cols:2,rows:5,arrow:'page',start:Math.min(li,list.length-1)});if(s<0)break;li=s;
-   const nm=list[s],sp=D.sp[nm];
-   const TRV={'ルーラ':1,'リレミト':1,'トヘロス':1};
-   if(!HEALF.includes(nm)&&!TRV[nm]){await msg('ここでは 使えない！');continue}
-   if(p.mp<mpCost(p,nm)){await msg('ＭＰが 足りない！');continue}
-   if(TRV[nm]){p.mp-=mpCost(p,nm);await say(`${p.n}は ${nm}を 唱えた！`);
-    if(nm=='トヘロス'){HOLY=100;await say('聖なる 力が みんなを 包んだ！')}else{FD.home();locName();await say('始まりの 場所に 戻った！')}draw();continue}
-   let o={};if(sp[1]=='味【単】'){const t=await pickAlly(['cw','tw','lw']);if(!t)continue;o={a:t.a}}
-   await cast(p,nm,o);draw()}
-  if(cats.length<=1)break}$('#sw').classList.remove('nx');stEl.classList.remove('spx')}}
+  while(1){let list=p.sp,ttl=`${p.n}の呪文`;
+   if(cats.length>1){const q=await askB(`${p.n}の呪文`,cats.map(x=>x[0]),{rows:cats.length,start:ci});if(q<0)break;ci=q;list=p.sp.filter(x=>D.sp[x][3]==cats[q][1]);ttl=`${cats[q][0]}の呪文`}
+   let li=0;
+   while(1){const s=await askB(ttl,list,{cols:2,rows:5,arrow:'page',start:Math.min(li,list.length-1)});if(s<0)break;li=s;
+    const nm=list[s],sp=D.sp[nm],TRV={'ルーラ':1,'リレミト':1,'トヘロス':1};
+    if(!HEALF.includes(nm)&&!TRV[nm]){await msg('ここでは 使えない！');continue}
+    if(p.mp<mpCost(p,nm)){await msg('ＭＰが 足りない！');continue}
+    if(TRV[nm]){p.mp-=mpCost(p,nm);await say(`${p.n}は ${nm}を 唱えた！`);
+     if(nm=='トヘロス'){HOLY=100;await say('聖なる 力が みんなを 包んだ！')}else{FD.home();await say('始まりの 場所に 戻った！')}draw();await ack();continue}
+    let o={};if(sp[1]=='味【単】'){const t=await who(`${nm}を 誰に？`,m);if(t<0)continue;o={a:t}}
+    await cast(p,nm,o);draw();await ack()}
+   if(cats.length<=1)break}}}
 const SN=['武器','鎧','盾','兜'],AK=Object.keys(D.a),HI=AK.indexOf('あぶないみずぎ'),SI=AK.indexOf('かわのたて');
 const slotOf=n=>n in D.w?0:n in D.a?(AK.indexOf(n)<HI?3:AK.indexOf(n)<SI?1:2):-1;
 const canEq=(p,n)=>!XD.eq[n]||XD.eq[n][2].includes(p.j);
 async function mEquip(){let m=0;
- while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m];let sl=0;
-  while(1){show(['cw','tw','lw']);
-   sl=await choose($('#ll'),p.eq.map((e,i)=>cols(SN[i],e?dn(e):'ー')),{rows:4,start:sl});if(sl<0)break;
+ while(1){m=await who('誰の装備？',m);if(m<0)return;const p=P[m];let sl=0;
+  while(1){sl=await askB(`${p.n}の装備`,p.eq.map((e,i)=>cols(SN[i],e?dn(e):'ー')),{rows:4,start:sl});if(sl<0)break;
    const cand=p.inv.map((n,i)=>[n,i]).filter(([n])=>slotOf(n)==sl&&canEq(p,n)),names=cand.map(c=>dn(c[0]));if(p.eq[sl])names.push('外す');
    if(!names.length){await msg('装備できる ものが ない');continue}
-   show(['cw','tw','lw','sw']);$('#sn').textContent=SN[sl];const r=await choose($('#sl'),names,{rows:Math.min(4,names.length),arrow:'page'});if(r<0)continue;
+   const r=await askB(`${p.n}の${SN[sl]}`,names,{rows:5,arrow:'page'});if(r<0)continue;
    const old=p.eq[sl];let nw='';if(r<cand.length){nw=cand[r][0];p.inv.splice(cand[r][1],1)}
    if(old)p.inv.push(old);p.eq[sl]=nw;
    if(sl==0)p.atk+=(D.w[nw]??0)-(D.w[old]??0);else p.def+=(D.a[nw]??0)-(D.a[old]??0);draw();
    await msg(nw?`${p.n}は ${dn(nw)}を 装備した！`:`${p.n}は ${dn(old)}を 外した！`)}}}
 async function mStat(){let m=0;
- while(1){m=await pmem(['cw'],m);if(m<0)return;const p=P[m],b=p.bs,w=$('#stw');
+ while(1){m=await who('誰の状態？',m);if(m<0)return;const p=P[m],b=p.bs,w=$('#stw');setL(`${p.n}の状態`);
   /* 列：[名前など 見出し|値] [装備] [能力名|値] [能力名|値]。見出しは左、数字は右でそろえる */
   const A=[[JOB[p.j],''],[p.n,''],['レベル',p.lv],['ＥＸ',p.ex]],Bq=p.eq.filter(x=>x).map(x=>'E '+dn(x)),
    C=[['力',b[2]],['素早さ',b[3]],['体力',b[4]],['賢さ',b[5]],['運の良さ',b[6]]],
    Dd=[['ＨＰ',`${p.hp}/${p.mhp}`],['ＭＰ',`${p.mp}/${p.mmp}`],['攻撃力',p.atk],['守備力',p.def]];
   const L=(t,c='')=>`<span class="${c}">${t??''}</span>`,pair=(x,g)=>x?(x[1]===''?`<span class="g${g}" style="grid-column:span 2">${x[0]}</span>`:L(x[0],'g'+g)+L(x[1],'n')):L('','g'+g)+L('','n');
   w.innerHTML=`<div class="sg">${[0,1,2,3,4].map(i=>pair(A[i],0)+L(Bq[i],'g1')+pair(C[i],2)+pair(Dd[i],3)).join('')}</div>`;
-  show(['cw','tw','stw']);w.style.zIndex=++ZT;shrink(w,w.querySelector('.sg'));fit(w);
+  showMM('stw');w.style.zIndex=++ZT;shrink(w,w.querySelector('.sg'));fit(w);
   const key=()=>new Promise(r=>H=k=>{if(k=='ok'||k=='no'){H=null;r(k)}});
   if(await key()=='ok'&&p.sp.length){const sw=$('#spw'),PG=20,cats=spCats(p);
    show:for(const[cn,cc]of cats){const L=cats.length>1?p.sp.filter(x=>D.sp[x][3]==cc):p.sp,np=Math.ceil(L.length/PG),ttl=cats.length>1?`${cn}の呪文`:'呪文';
-    for(let k=0;k<np;k++){$('#spl').innerHTML=L.slice(k*PG,k*PG+PG).map(x=>`<div>${x}</div>`).join('');sw.querySelector('.t').textContent=np>1?`${ttl} ${k+1}/${np}`:ttl;
-     show(['cw','tw','stw','spw']);sw.style.zIndex=++ZT;fit(sw);if(await key()=='no')break show}
+    for(let k=0;k<np;k++){$('#spl').innerHTML=L.slice(k*PG,k*PG+PG).map(x=>`<div>${x}</div>`).join('');sw.querySelector('.t').textContent='';setL(np>1?`${ttl} ${k+1}/${np}`:ttl);
+     showMM('stw','spw');sw.style.zIndex=++ZT;fit(sw);if(await key()=='no')break show}
     if(cats.length<=1)break}}}}
-async function mainMenu(){stEl.classList.add('menu');try{await mainMenu0()}finally{stEl.classList.remove('menu');AWON=false}}
+/* ならびかえ：誰を → 誰と。同じ人なら並びはそのまま */
+async function pOrder(){if(P.length<2)return msg('並び替え できません');
+ const a=await who('誰を？');if(a<0)return;const b=await who(`${P[a].n}を 誰と？`,a);if(b<0)return;
+ if(a==b)return msg(`${P[a].n}は 姿勢を 正した`);
+ [P[a],P[b]]=[P[b],P[a]];draw();await msg(`${P[b].n}と ${P[a].n}の 並びを 変えた`)}
+async function mSave(){let li=0;
+ while(1){li=await askB('引継ぎ',['引継ぎコードを 出す','引継ぎコードを 入れる'],{rows:2,start:li});if(li<0)return;
+  if(li==0){autoSave();await codeBox(true,enc(saveData()))}
+  else{const v=await codeBox(false,'');if(!v)continue;try{const d=dec(v);applySave(d);autoSave();draw();await msg('引継ぎが 完了しました')}catch(_){await msg('コードが 正しく ありません')}}}}
+/* ウィンドウAの移動：中身を消してから動かし、動き終わってから中身を出す */
+async function toMenu(){$('#cl').innerHTML='';show(['cw']);stEl.classList.add('menu');await sleep(260)}
+async function fromMenu(){$('#cl').innerHTML='';show(['cw']);stEl.classList.remove('menu');ACM=null;await sleep(260)}
+async function mainMenu(){await toMenu();try{await mainMenu0()}finally{AWON=false;await fromMenu()}}
 async function mainMenu0(){let lc=0;
- while(1){draw();AWON=false;const cm=['道具','呪文','装備','状態','並び替え','地図','引継ぎ'];if(onTown())cm.push('町');
-  show(['cw','gw']);gold();$('#cn').textContent='';
-  const ci=await choose($('#cl'),cm,{cols:2,rows:5,start:Math.min(lc,cm.length-1)});if(ci<0){AWON=false;return}lc=ci;
-  const c=cm[ci];if(c=='道具')await mItem();else if(c=='呪文')await mSpell();else if(c=='装備')await mEquip();else if(c=='状態')await mStat();else if(c=='並び替え'){await pOrder(['cw']);draw();autoSave()}else if(c=='地図')await mMap();else if(c=='引継ぎ')await mSave();else await town()}}
-/* よろずや・やど。品物と値段は仮 */
-/* よろずや：全アイテムを販売。値段は仮(既知の物はそのまま、他は 攻撃力/守備力×15) */
+ while(1){draw();const cm=['道具','呪文','装備','状態','並び替え','地図','引継ぎ'];if(onTown())cm.push('町');
+  ACM={items:cm,o:{cols:2,rows:5},idx:lc};setL(place());showMM();$('#cn').textContent='';paint($('#bl'),PN(),{rows:5});
+  const ci=await choose($('#cl'),cm,{cols:2,rows:5,start:Math.min(lc,cm.length-1)});if(ci<0)return;lc=ci;ACM.idx=ci;
+  const c=cm[ci];if(c=='道具')await mItem();else if(c=='呪文')await mSpell();else if(c=='装備')await mEquip();else if(c=='状態')await mStat();else if(c=='並び替え'){await pOrder();autoSave()}else if(c=='地図')await mMap();else if(c=='引継ぎ')await mSave();else await town()}}
 const pr=n=>{const d=XD.eq[n]||XD.it[n];if(d&&d[0])return d[0];if(d&&d[1])return Math.ceil(d[1]*4/3);return n in D.w?D.w[n]*15:n in D.a?D.a[n]*15:10};
 XD.it['さとりのしょ']=[5000,null];
 const SHOP={'武器':Object.keys(D.w).map(n=>[n,pr(n)]),'防具':Object.keys(D.a).map(n=>[n,pr(n)]),'道具':[...CONS,'さとりのしょ'].map(n=>[n,pr(n)])};
 async function inn(){const fee=1;
- show(['cw','gw']);gold();$('#cn').textContent=`宿屋　${fee}G`;const y=await choose($('#cl'),['泊まる','やめる'],{rows:2});if(y!=0)return;
+ const y=await askB(`宿屋　${fee}G`,['泊まる','やめる'],{rows:2});if(y!=0)return;
  if(GOLD<fee)return msg('ゴールドが 足りません');GOLD-=fee;
  P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.hp=p.mhp;p.mp=p.mmp;p.st={};p.gone=0});draw();
  await msg('ゆっくり 休んだ！','ＨＰ・ＭＰが 全回復した！')}
-async function shop(){stEl.classList.add('shop');try{await shop0()}finally{stEl.classList.remove('shop')}}
-async function shop0(){let ci=0;const cats=Object.keys(SHOP);
- while(1){show(['cw','sw','gw']);gold();$('#sn').textContent='買う';ci=await choose($('#sl'),cats,{rows:3,start:ci});if(ci<0)return;
+async function shop(){let ci=0;const cats=Object.keys(SHOP);
+ while(1){ci=await askB('何を買う？',cats,{rows:3,start:ci});if(ci<0)return;
   const G=SHOP[cats[ci]];let li=0;
-  while(1){show(['cw','sw','lw','gw']);gold();const s=await choose($('#ll'),G.map(([n,p])=>prow(n,p)),{rows:5,arrow:'page',start:li});if(s<0)break;li=s;
+  while(1){gold();const s=await askB(cats[ci],G.map(([n,p])=>prow(n,p)),{rows:5,arrow:'page',start:li});if(s<0)break;li=s;
    const[n,p]=G[s];if(GOLD<p){await msg('ゴールドが 足りない！');continue}
-   const m=await pmem(['cw','sw','lw']);if(m<0)continue;
+   const m=await who(`${dn(n)}を 誰が持つ？`);if(m<0)continue;
    if(P[m].inv.length>=12){await msg('これ以上 持てない！');continue}
-   GOLD-=p;P[m].inv.push(n);await msg(`${P[m].n}は ${dn(n)}を かった！`)}}}
-async function town(){let lc=0;const cw=$('#cw'),aw0=AWON,m0=stEl.classList.contains('menu');AWON=false;stEl.classList.add('menu');
- try{while(1){draw();cw.style.width='40%';show(['cw','gw']);gold();$('#cn').textContent='よろず屋';
-  const c=await choose($('#cl'),['武器・防具・道具','売る','宿屋','仲間','出る'],{rows:5,start:lc});if(c<0||c==4)return;lc=c;
-  if(c==0)await shop();else if(c==1)await sell();else if(c==2)await inn();else await party()}}finally{cw.style.width='';AWON=aw0;if(!m0)stEl.classList.remove('menu')}}
-/* うる：買値の3/4。そうび中の物は売れない(はずしてから) */
-/* 表示名：道具・武器・防具は漢字/カタカナで表示(内部の名前はひらがなのまま) */
+   GOLD-=p;gold();P[m].inv.push(n);await msg(`${P[m].n}は ${dn(n)}を 買った！`)}}}
+async function town(){let lc=0;const m0=stEl.classList.contains('menu'),A0=ACM;stEl.classList.add('menu');
+ try{while(1){draw();const cm=['武器・防具・道具','売る','宿屋','仲間','出る'];ACM={items:cm,o:{rows:5},idx:lc};setL('よろず屋');showMM();$('#cn').textContent='';paint($('#bl'),PN(),{rows:5});gold();
+  const c=await choose($('#cl'),cm,{rows:5,start:lc});if(c<0||c==4)return;lc=c;ACM.idx=c;
+  if(c==0)await shop();else if(c==1)await sell();else if(c==2)await inn();else await party()}}finally{ACM=A0;if(!m0)stEl.classList.remove('menu')}}
 const DNM={"ひのきのぼう": "ひのきの棒", "はやぶさのけん": "はやぶさの剣", "こんぼう": "こん棒", "どくばり": "毒針", "どうのつるぎ": "銅の剣", "せいなるナイフ": "聖なるナイフ", "まどうしのつえ": "魔道士の杖", "あまぐものつえ": "雨雲の杖", "とげのむち": "トゲのムチ", "くさりがま": "鎖鎌", "てつのやり": "鉄の槍", "てつのつめ": "鉄の爪", "いかづちのつえ": "いかずちの杖", "はがねのつるぎ": "鋼の剣", "さざなみのつえ": "さざなみの杖", "さばきのつえ": "裁きの杖", "てつのオノ": "鉄の斧", "おおばさみ": "大バサミ", "ガイアのつるぎ": "ガイアの剣", "ゆうわくのけん": "誘惑の剣", "りりょくのつえ": "理力の杖", "おおかなづち": "大かなづち", "おうごんのつめ": "黄金の爪", "くさなぎのけん": "草薙の剣", "ふぶきのつるぎ": "吹雪の剣", "いなづまのけん": "稲妻の剣", "まじんのオノ": "魔神の斧", "らいじんのけん": "雷神の剣", "もろはのつるぎ": "諸刃の剣", "はかいのつるぎ": "破壊の剣", "おうじゃのけん": "王者の剣", "かわのぼうし": "皮の帽子", "きんのかんむり": "金の冠", "ふしぎなぼうし": "不思議な帽子", "てつかぶと": "鉄兜", "てっかめん": "鉄仮面", "ふこうのかぶと": "不幸の兜", "はんにゃのめん": "般若の面", "あぶないみずぎ": "危ない水着", "ぬののふく": "布の服", "たびびとのふく": "旅人の服", "けいこぎ": "稽古着", "かわのよろい": "皮の鎧", "こうらのよろい": "甲羅の鎧", "くさりかたびら": "鎖帷子", "みかわしのふく": "身かわしの服", "てつのまえかけ": "鉄の前掛け", "ぶとうぎ": "武闘着", "てつのよろい": "鉄の鎧", "はでなふく": "派手な服", "まほうのほうい": "魔法の法衣", "はがねのよろい": "鋼の鎧", "てんしのローブ": "天使のローブ", "まほうのよろい": "魔法の鎧", "みずのはごろも": "水の羽衣", "まほうのビキニ": "魔法のビキニ", "だいちのよろい": "大地の鎧", "やいばのよろい": "刃の鎧", "じごくのよろい": "地獄の鎧", "ひかりのよろい": "光の鎧", "かわのたて": "皮の盾", "せいどうのたて": "青銅の盾", "てつのたて": "鉄の盾", "みかがみのたて": "水鏡の盾", "なげきのたて": "嘆きの盾", "ちからのたて": "力の盾", "ゆうしゃのたて": "勇者の盾", "やくそう": "薬草", "どくけしそう": "毒消し草", "まんげつそう": "満月草", "せかいじゅのは": "世界樹の葉", "いのりのゆびわ": "祈りの指輪", "けんじゃのいし": "賢者の石", "どくがのこな": "毒蛾の粉", "まだらくもいと": "まだら蜘蛛糸", "せいすい": "聖水", "キメラのつばさ": "キメラの翼", "きえさりそう": "消え去り草", "いのちのきのみ": "命の木の実", "ちからのたね": "力の種", "すばやさのたね": "素早さの種", "スタミナのたね": "スタミナの種", "かしこさのたね": "賢さの種", "ラックのたね": "ラックの種", "さとりのしょ": "悟りの書"},dn=n=>DNM[n]||n;
 const prow=(n,v)=>cols(dn(n),`<span style="display:block;text-align:right">${v}G</span>`);
-/* ===== なかま：つくる・いれかえ・ならびかえ・てんしょく・なまえ ===== */
+/* ===== なかま：つくる・いれかえ・ならびかえ・てんしょく・なまえ・わかれる ===== */
 const ZEN=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'　');
 const normName=t=>Array.from(ZEN((t||'').trim())).slice(0,4).join('');
 /* 名前の入力：4文字まで。英数字は全角に直して数える */
@@ -885,52 +930,42 @@ function nameBox(title,def){return new Promise(res=>{const o=document.createElem
  o.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;const v=a=='ok'?normName(ip.value):null;if(a=='ok'&&!v)return;o.remove();H=keep;res(v)})})}
 const MAKEJ=['ゆ','せ','そ','ま','ぶ','し','あ'],CHJ=['ゆ','せ','そ','ま','ぶ','し','け'];
 const pinfo=p=>cols(p.n,JN[p.j],`Lv${p.lv}`);
-async function pickRoster(base,start){const L=[...P,...BAR];show([...base,'lw']);const r=await choose($('#ll'),L.map(p=>cols(P.includes(p)?'':'＊',p.n,JN[p.j],`Lv${p.lv}`)),{rows:4,arrow:'page',start:start||0});return r<0?null:L[r]}
+async function pickRoster(title){const L=[...P,...BAR];const r=await askB(title,L.map(p=>cols(P.includes(p)?'':'＊',p.n,JN[p.j],`Lv${p.lv}`)),{rows:5,arrow:'page'});return r<0?null:L[r]}
 async function party(){let c=0;
- while(1){show(['cw','sw','gw']);$('#sn').textContent='仲間';c=await choose($('#sl'),['作る','入れ替え','並び替え','転職','名前','別れる'],{rows:6,start:c});if(c<0)return;
+ while(1){c=await askB('仲間',['作る','入れ替え','並び替え','転職','名前','別れる'],{cols:2,rows:3,start:c});if(c<0)return;
   if(c==0)await pMake();else if(c==1)await pSwap();else if(c==2)await pOrder();else if(c==3)await pJob();else if(c==4)await pName();else await pBye();draw();autoSave()}}
 async function pMake(){if(BAR.length>=12)return msg('これ以上 登録できません');
- show(['cw','sw','lw']);const j=await choose($('#ll'),MAKEJ.map(x=>JN[x]),{rows:7});if(j<0)return;
+ const j=await askB('職業は？',MAKEJ.map(x=>JN[x]),{cols:2,rows:4});if(j<0)return;
  const n=await nameBox(`${JN[MAKEJ[j]]}の 名前`,'');if(!n)return;const c=mk(n,MAKEJ[j],1);
  if(P.length<4){P.push(c);await msg(`${n}が 仲間に 加わった！`)}else{BAR.push(c);await msg(`${n}を 登録しました`,'（入れ替えで 連れて行けます）')}}
 async function pSwap(){let s=0;
- while(1){const slots=[0,1,2,3].map(i=>P[i]?pinfo(P[i]):'ー');show(['cw','sw','tw']);s=await choose($('#tl'),slots,{rows:4,start:s});if(s<0)return;
-
+ while(1){s=await askB('どこを 入れ替える？',[0,1,2,3].map(i=>P[i]?pinfo(P[i]):'ー'),{rows:4,start:s});if(s<0)return;
   const cur=P[s],opts=BAR.map(pinfo);if(cur)opts.push('預ける');if(!opts.length){await msg('登録されている 仲間が いません');continue}
-  show(['cw','sw','tw','lw']);const r=await choose($('#ll'),opts,{rows:4,arrow:'page'});if(r<0)continue;
-  if(r==BAR.length){if(P.length<=1){await msg('最後の 一人は 預けられません');continue}P.splice(s,1);BAR.push(cur);await msg(`${cur.n}を 預けた`);continue}
-  const nw=BAR.splice(r,1)[0];if(cur){P[s]=nw;BAR.push(cur);await msg(`${cur.n}と ${nw.n}を 入れ替えた`)}else{P.push(nw);await msg(`${nw.n}が 仲間に 加わった！`)}}}
-/* ならびかえ：だれを → だれと。ゆうしゃも自由。同じ人なら並びはそのまま */
-async function pOrder(base=['cw','sw']){if(P.length<2)return msg('並び替え できません');
- try{show([...base,'tw']);$('#tn').textContent='誰を';const a=await choose($('#tl'),P.map(p=>p.n),{rows:4});if(a<0)return;
-  show([...base,'tw','nw']);$('#nn').textContent='誰と';const b=await choose($('#nl'),P.map(p=>p.n),{rows:4,start:a});if(b<0)return;
-  if(a==b)return msg(`${P[a].n}は 姿勢を 正した`);
-  [P[a],P[b]]=[P[b],P[a]];await msg(`${P[b].n}と ${P[a].n}の 並びを 変えた`)}finally{$('#tn').textContent='';$('#nn').textContent=''}}
+  const r=await askB(cur?`${cur.n}と 誰を？`:'誰を 加える？',opts,{rows:5,arrow:'page'});if(r<0)continue;
+  if(r==BAR.length){if(P.length<=1){await msg('最後の 一人は 預けられません');continue}P.splice(s,1);BAR.push(cur);draw();await msg(`${cur.n}を 預けた`);continue}
+  const nw=BAR.splice(r,1)[0];if(cur){P[s]=nw;BAR.push(cur);draw();await msg(`${cur.n}と ${nw.n}を 入れ替えた`)}else{P.push(nw);draw();await msg(`${nw.n}が 仲間に 加わった！`)}}}
 /* わかれる：よろずやに控えている仲間を消す */
 async function pBye(){if(!BAR.length)return msg('登録されている 仲間が いません');
- show(['cw','sw','lw']);const r=await choose($('#ll'),BAR.map(pinfo),{rows:4,arrow:'page'});if(r<0)return;const p=BAR[r];
- show(['cw','sw','lw']);const y=await choose($('#ll'),[`${p.n}と 別れる`,'やめる'],{rows:2,start:1});if(y!=0)return;
+ const r=await askB('誰と 別れる？',BAR.map(pinfo),{rows:5,arrow:'page'});if(r<0)return;const p=BAR[r];
+ const y=await askB(`${p.n}と 別れる？`,['はい','いいえ'],{rows:2,start:1});if(y!=0)return;
  BAR.splice(r,1);await msg(`${p.n}は 去っていった…`)}
-/* てんしょく(ダーマ神殿の仕様をもとに)：Lv20以上。勇者も転職でき、勇者にも転職できる(このゲームの仕様)。
-   けんじゃは さとりのしょ(なくなる)が必要。ただし あそびにんは不要。Lv1・経験値0になり、能力値はすべて半分(切り捨て)。
-   覚えた呪文は忘れない。転職先で装備できない物は はずす */
-async function pJob(){const p=await pickRoster(['cw','sw']);if(!p)return;
+async function pJob(){const p=await pickRoster('誰を 転職させる？');if(!p)return;
  if(p.lv<20)return msg(`${p.n}は レベルが 足りません`,'（レベル20以上で 転職できます）');
- const L=CHJ.filter(x=>x!=p.j);show(['cw','sw','lw']);const r=await choose($('#ll'),L.map(x=>JN[x]),{rows:L.length});if(r<0)return;const nj=L[r];
+ const L=CHJ.filter(x=>x!=p.j);const r=await askB(`${p.n}を 何に？`,L.map(x=>JN[x]),{cols:2,rows:3});if(r<0)return;const nj=L[r];
  let book=-1;if(nj=='け'&&p.j!='あ'){book=p.inv.indexOf('さとりのしょ');if(book<0)return msg('賢者に なるには 悟りの書が 必要です')}
- show(['cw','sw','lw']);$('#ll').innerHTML='';const y=await choose($('#ll'),[`${JN[nj]}に 転職する`,'やめる'],{rows:2});if(y!=0)return;
+ const y=await askB(`${JN[nj]}に 転職する？`,['はい','いいえ'],{rows:2});if(y!=0)return;
  if(book>=0)p.inv.splice(book,1);if(p.mo){Object.assign(p,p.mo);delete p.mo}
  p.j=nj;p.lv=1;p.ex=0;p.bs=p.bs.map(v=>Math.floor(v/2));p.mhp=p.hp=Math.max(1,p.bs[0]);p.mmp=p.mp=p.bs[1];p.agi=p.bs[3];p.luck=p.bs[6];
  for(let i=0;i<4;i++)if(p.eq[i]&&!canEq(p,p.eq[i])){p.inv.push(p.eq[i]);p.eq[i]=''}
  p.atk=p.bs[2]+(D.w[p.eq[0]]??0);p.def=Math.floor(p.bs[3]/2)+p.eq.slice(1).reduce((s,x)=>s+(D.a[x]??0),0);p.st={};
  for(const s of D.job[nj].s.filter(s=>s[0]<=1))for(const x of s[1].split('、'))if(D.sp[x]&&!p.sp.includes(x))p.sp.push(x);
  await msg(`${p.n}は ${JN[nj]}に 転職した！`,'能力が 半分に なった')}
-async function pName(){const p=await pickRoster(['cw','sw']);if(!p)return;const n=await nameBox(`${p.n}の 新しい 名前`,p.n);if(!n)return;const o=p.n;p.n=n;await msg(`${o}は ${n}に なった！`)}
+async function pName(){const p=await pickRoster('誰の 名前を 変える？');if(!p)return;const n=await nameBox(`${p.n}の 新しい 名前`,p.n);if(!n)return;const o=p.n;p.n=n;draw();await msg(`${o}は ${n}に なった！`)}
 const sellPr=n=>{const d=XD.eq[n]||XD.it[n];return d&&d[1]!=null?d[1]:Math.max(1,Math.floor(pr(n)*3/4))};
 async function sell(){let m=0;
- while(1){m=await pmem(['cw','gw'],m);if(m<0)return;const p=P[m];let li=0;
-  while(1){if(!p.inv.length){await msg(`${p.n}は 何も 持っていない`);break}
-   show(['cw','tw','lw','gw']);gold();const s=await choose($('#ll'),p.inv.map(n=>prow(n,sellPr(n))),{rows:5,arrow:'page',start:Math.min(li,p.inv.length-1)});if(s<0)break;li=s;
+ while(1){m=await who('誰の物を 売る？',m);if(m<0)return;const p=P[m];let li=0;
+  while(1){if(!p.inv.length){blankB(`${p.n}の持ち物`);await msg(`${p.n}は 何も 持っていない`);break}
+   gold();const s=await askB(`${p.n}の持ち物`,p.inv.map(n=>prow(n,sellPr(n))),{rows:5,arrow:'page',start:Math.min(li,p.inv.length-1)});if(s<0)break;li=s;
    const n=p.inv[s],v=sellPr(n);p.inv.splice(s,1);GOLD=Math.min(GMAX,GOLD+v);gold();await msg(`${dn(n)}を ${v}ゴールドで 売った！`)}}}
 /* ===== セーブ・引き継ぎ =====
  この端末への保存(localStorage)と、別の端末へ移すための引き継ぎコード */
@@ -948,17 +983,13 @@ function codeBox(out,code){return new Promise(res=>{const o=document.createEleme
   const v=a=='ok'?ta.value:null;o.remove();res(v)})})}
 /* 自動保存：歩くたび・メニューや戦闘のあとに記録 */
 const autoSave=()=>{try{lsSet(enc(saveData()))}catch(_){}};
-async function mSave(){let li=0;
- while(1){show(['cw','lw','gw']);const L=['引継ぎコードを 出す','引継ぎコードを 入れる'];
-  li=await choose($('#ll'),L,{rows:2,start:li});if(li<0)return;
-  if(li==0){autoSave();await codeBox(true,enc(saveData()))}
-  else{const v=await codeBox(false,'');if(!v)continue;try{const d=dec(v);applySave(d);autoSave();draw();renderAw();await msg('引継ぎが 完了しました')}catch(_){await msg('コードが 正しく ありません')}}}}
 async function main(){newParty();FD.newMap();
  const sv=lsGet();if(sv){try{applySave(dec(sv))}catch(_){newParty();FD.newMap()}}
  while(1){fmode();FD.draw();autoSave();const ev=await fieldTurn();
   if(ev=='menu')await mainMenu();
-  else if(ev=='town')await town();
-  else{STEPS=0;bmode();const r=await fight();fmode();
+  else if(ev=='town'){await toMenu();await town();await fromMenu()}
+  else{STEPS=0;setL('モンスターだ！');aMsg(['モンスターが あらわれた！']);await new Promise(r=>{const t=setTimeout(()=>{H=null;r()},1000);H=k=>{if(k=='ok'){clearTimeout(t);H=null;r()}}});
+   bmode();const r=await fight();fmode();
    if(r=='lose'){P.forEach(p=>{if(p.mo){Object.assign(p,p.mo);delete p.mo}p.hp=p.mhp;p.mp=p.mmp;p.st={};p.gone=0});FD.home();locName();
     await msg('目の前が 真っ暗に なった…','スタート地点に 戻された')}}}}
 /* ===== デバッグメニュー(右下の ≡) ===== */
