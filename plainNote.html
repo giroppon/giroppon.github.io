@@ -180,7 +180,8 @@ function show(n){
 function vv(){
   var v=window.visualViewport,s=document.documentElement.style;
   if(!v)return;
-  var vt=v.offsetTop+"px",vh=v.height+"px";
+  var maxT=Math.max(0,window.innerHeight-v.height);
+  var vt=Math.min(Math.max(0,v.offsetTop),maxT)+"px",vh=v.height+"px"; /* ゴム紐のように引っ張った分は無視 */
   if(vt!==lastVt){lastVt=vt;s.setProperty("--vt",vt)}
   if(vh!==lastVhS){lastVhS=vh;s.setProperty("--vh",vh)}
   document.documentElement.classList.toggle("kb",window.innerHeight-v.height>120);
@@ -191,7 +192,6 @@ function vvLater(){vv();[60,200,450,800].forEach(function(ms){setTimeout(vv,ms)}
 if(window.visualViewport){window.visualViewport.addEventListener("resize",vv);window.visualViewport.addEventListener("scroll",vv)}
 window.addEventListener("resize",vvLater);
 window.addEventListener("orientationchange",vvLater);
-window.addEventListener("scroll",vv);
 document.addEventListener("focusin",vvLater);
 document.addEventListener("focusout",vvLater);
 
@@ -375,6 +375,15 @@ function ensureCaret(){
   if(bottom>ed.scrollTop+viewH-margin){ed.scrollTop=bottom-viewH+margin}
   else if(top<ed.scrollTop+8){ed.scrollTop=Math.max(0,top-8)}
 }
+var sy=0,st=0;
+ed.addEventListener("touchstart",function(e){sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+ed.addEventListener("touchmove",function(e){
+  if(e.touches.length!==1||Date.now()-st>400)return; /* 長押し後のカーソル移動・範囲選択は邪魔しない */
+  var dy=e.touches[0].clientY-sy;
+  var noScroll=ed.scrollHeight<=ed.clientHeight+1;
+  var atTop=ed.scrollTop<=0,atBot=ed.scrollTop+ed.clientHeight>=ed.scrollHeight-1;
+  if(noScroll||(dy>0&&atTop)||(dy<0&&atBot))e.preventDefault(); /* ページ側へ伝わって揺れるのを防ぐ */
+},{passive:false});
 $("b-top").onclick=function(){jump(false)};
 $("b-bot").onclick=function(){jump(true)};
 
