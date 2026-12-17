@@ -105,7 +105,7 @@ html.kb #ed{padding-bottom:14px}
 <script>
 (function(){
 "use strict";
-var VERSION="v2026.12.18-5";
+var VERSION="v2026.12.18-6";
 var KEY="plainNote.v1",FONTS=[8,9,10,11,12,13,14,15,16,18,20,22,26];
 function fLabel(px){return px<=13?px-1:px} /* 表示上は13を避ける: 実寸13px=「12」 */
 var S={files:[],sort:"asc",font:13,theme:null};
@@ -316,9 +316,9 @@ function countChars(){
 function applyFont(){ed.style.fontSize=S.font+"px"}
 function openFile(id,isNew){
   var f=byId(id);if(!f)return;
-  curId=id;ed.readOnly=false;ed.value=f.text;applyFont();countChars();$("q").value="";$("fbar").hidden=true;histReset();
+  curId=id;ed.readOnly=true;ed.value=f.text;applyFont();countChars();$("q").value="";$("fbar").hidden=true;histReset();
   show("edit");ed.scrollTop=0;
-  if(isNew)ed.focus();
+  if(isNew){ed.readOnly=false;ed.focus({preventScroll:true})}
 }
 ed.addEventListener("input",function(){
   histRecord();
@@ -355,9 +355,55 @@ function yOf(pos){
 }
 function focusEd(){if(document.activeElement!==ed){ed.readOnly=true;ed.focus({preventScroll:true})}}
 function unro(){if(ed.readOnly)ed.readOnly=false}
-ed.addEventListener("pointerdown",unro);
-ed.addEventListener("touchstart",unro,{passive:true});
+/* マウス・物理キーボードは従来どおり */
+ed.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")unro()});
 ed.addEventListener("keydown",unro);
+/* 編集中でないときは読み取り専用にしておく(キーボードが出ないのでiPhoneが画面をずらさない) */
+ed.addEventListener("blur",function(){ed.readOnly=true});
+
+/* タッチ: iPhone任せのフォーカスをやめ、▲▼と同じ「画面をずらさないフォーカス」で編集を始める */
+function editing(){return document.activeElement===ed&&!ed.readOnly}
+function startEdit(s,e){
+  ed.readOnly=false;
+  if(document.activeElement===ed)ed.blur();
+  ed.focus({preventScroll:true});
+  ed.setSelectionRange(s,e);
+}
+/* タップ位置 → 文字位置(ミラーを本文の真上に重ねて調べる) */
+function offsetAt(x,y){
+  var r=ed.getBoundingClientRect(),cs=getComputedStyle(ed),ms=mirror.style,old=ms.cssText;
+  ["fontFamily","fontSize","lineHeight","letterSpacing","paddingTop","paddingBottom","paddingLeft","paddingRight"].forEach(function(p){ms[p]=cs[p]});
+  ms.position="fixed";ms.left=(r.left+ed.clientLeft)+"px";ms.top=(r.top+ed.clientTop)+"px";
+  ms.width=ed.clientWidth+"px";ms.height=ed.clientHeight+"px";ms.boxSizing="border-box";
+  ms.overflow="hidden";ms.visibility="visible";ms.opacity="0";ms.zIndex="99";ms.margin="0";ms.border="0";
+  mirror.textContent=ed.value+"\u200b";
+  mirror.scrollTop=ed.scrollTop;
+  var pos=null,node=null,off=0;
+  if(document.caretPositionFromPoint){var cp=document.caretPositionFromPoint(x,y);if(cp){node=cp.offsetNode;off=cp.offset}}
+  else if(document.caretRangeFromPoint){var cr=document.caretRangeFromPoint(x,y);if(cr){node=cr.startContainer;off=cr.startOffset}}
+  if(node&&mirror.contains(node))pos=node.nodeType===3?off:(off?ed.value.length:0);
+  ms.cssText=old;mirror.textContent="";
+  return pos===null?ed.value.length:Math.min(pos,ed.value.length);
+}
+var tx=0,ty=0,tt=0,tmoved=false,tedit=false;
+ed.addEventListener("touchstart",function(e){
+  var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now();tmoved=false;tedit=editing();
+},{passive:true});
+ed.addEventListener("touchmove",function(e){
+  var t=e.touches[0];if(Math.abs(t.clientX-tx)>10||Math.abs(t.clientY-ty)>10)tmoved=true;
+},{passive:true});
+ed.addEventListener("touchend",function(e){
+  if(tedit||tmoved||e.touches.length)return; /* 編集中・スクロール中はiPhoneの標準動作 */
+  if(Date.now()-tt<400){
+    /* 短いタップ: その位置にカーソルを置いて編集開始 */
+    e.preventDefault();
+    var p=offsetAt(tx,ty);startEdit(p,p);
+  }else{
+    /* 長押し: 読み取り専用のまま選択された範囲を保って編集開始 */
+    var a=ed.selectionStart,b=ed.selectionEnd;
+    if(document.activeElement===ed&&a!==b){e.preventDefault();startEdit(a,b)}
+  }
+});
 function find(){
   var q=$("q").value;if(!q)return;
   var re=new RegExp(escRe(q),"gi"),t=ed.value,idx=[],m;
