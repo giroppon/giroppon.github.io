@@ -51,6 +51,7 @@ html.kb #ed{padding-bottom:14px}
 #menu{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + var(--vt,0px) + 46px);right:calc(env(safe-area-inset-right,0px) + 8px);min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-radius:8px}
 .mi:active{background:var(--bg)}
+.ver{padding:8px 14px 4px;font-size:12px;color:var(--muted);text-align:right;border-top:1px solid var(--line);margin-top:4px}
 #exp{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 #exp .box{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
 #exp textarea{width:100%;height:42vh;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;font-size:16px}
@@ -104,6 +105,7 @@ html.kb #ed{padding-bottom:14px}
 <script>
 (function(){
 "use strict";
+var VERSION="v2026.12.18-3";
 var KEY="plainNote.v1",FONTS=[8,9,10,11,12,13,14,15,16,18,20,22,26];
 function fLabel(px){return px<=13?px-1:px} /* 表示上は13を避ける: 実寸13px=「12」 */
 var S={files:[],sort:"asc",font:13,theme:null};
@@ -180,7 +182,7 @@ function show(n){
 function vv(){
   var v=window.visualViewport,s=document.documentElement.style;
   if(!v)return;
-  s.setProperty("--vt",v.offsetTop+"px");s.setProperty("--vh",v.height+"px");
+  s.setProperty("--vt","0px");s.setProperty("--vh",v.height+"px"); /* offsetTopは追わない(揺れの原因) */
   document.documentElement.classList.toggle("kb",window.innerHeight-v.height>120);
 }
 if(window.visualViewport){window.visualViewport.addEventListener("resize",vv);window.visualViewport.addEventListener("scroll",vv)}
@@ -194,6 +196,7 @@ function openMenu(build){
     b.onclick=function(){if(it.keep){it.fn();openMenu(build)}else{closeMenu();it.fn()}};
     m.appendChild(b);
   });
+  var ver=document.createElement("div");ver.className="ver";ver.textContent="バージョン "+VERSION;m.appendChild(ver);
   m.hidden=false;$("menu-bd").hidden=false;
 }
 $("menu-bd").onclick=closeMenu;
