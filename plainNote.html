@@ -20,7 +20,7 @@ body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMac
 [hidden]{display:none!important}
 button,input,textarea{font:inherit;font-size:16px;color:var(--text)}
 button{background:var(--bg);border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.screen{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100dvh);display:flex;flex-direction:column;background:var(--bg)}
+.screen{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);display:flex;flex-direction:column;background:var(--bg)}
 .bar{flex:none;display:flex;align-items:center;gap:6px;background:var(--surface);border-bottom:1px solid var(--line);
 padding:calc(env(safe-area-inset-top,0px) + 5px) calc(env(safe-area-inset-right,0px) + 8px) 5px calc(env(safe-area-inset-left,0px) + 8px)}
 .bar button{flex:none;height:34px;min-width:34px;padding:0 9px;line-height:1}
@@ -48,7 +48,7 @@ html.kb #ed{padding-bottom:14px}
 #ccount{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:rgba(30,30,30,.85);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:2px 10px;font-size:12px;line-height:1.5;white-space:nowrap}
 .sp{display:flex;justify-content:center;min-width:0}
 #menu-bd{position:fixed;inset:0;z-index:19}
-#menu{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + var(--vt,0px) + 46px);right:calc(env(safe-area-inset-right,0px) + 8px);min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#menu{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + 46px);right:calc(env(safe-area-inset-right,0px) + 8px);min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-radius:8px}
 .mi:active{background:var(--bg)}
 .ver{padding:8px 14px 4px;font-size:12px;color:var(--muted);text-align:right;border-top:1px solid var(--line);margin-top:4px}
@@ -105,7 +105,7 @@ html.kb #ed{padding-bottom:14px}
 <script>
 (function(){
 "use strict";
-var VERSION="v2026.12.18-4";
+var VERSION="v2026.12.18-5";
 var KEY="plainNote.v1",FONTS=[8,9,10,11,12,13,14,15,16,18,20,22,26];
 function fLabel(px){return px<=13?px-1:px} /* 表示上は13を避ける: 実寸13px=「12」 */
 var S={files:[],sort:"asc",font:13,theme:null};
@@ -179,13 +179,43 @@ function show(n){
   if(n==="list")drawList();
   if(n==="trash")drawTrash();
 }
+/* キーボード対応:
+   ・画面の高さだけをキーボードの上端に合わせる(位置は動かさない)
+   ・指が画面に触れている間は一切スクロールしない(選択操作はiPhoneにまかせる)
+   ・指が離れてから一度だけ、ページのずれを戻し、
+     キーボードが出た直後ならカーソルをキーボードの3行ほど上に見せる */
+var kbOpen=false,touching=0,revealPending=false,settleT=null;
 function vv(){
-  var v=window.visualViewport,s=document.documentElement.style;
+  var v=window.visualViewport,root=document.documentElement;
   if(!v)return;
-  s.setProperty("--vt",v.offsetTop+"px");s.setProperty("--vh",v.height+"px");
-  document.documentElement.classList.toggle("kb",window.innerHeight-v.height>120);
+  root.style.setProperty("--vh",v.height+"px");
+  var open=window.innerHeight-v.height>120;
+  root.classList.toggle("kb",open);
+  if(open&&!kbOpen)revealPending=true;
+  if(!open)revealPending=false;
+  kbOpen=open;
+  settle();
 }
-if(window.visualViewport){window.visualViewport.addEventListener("resize",vv);window.visualViewport.addEventListener("scroll",vv)}
+function settle(){
+  clearTimeout(settleT);
+  settleT=setTimeout(function(){
+    if(touching)return; /* 指が離れたときに改めて呼ばれる */
+    if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+    if(revealPending){revealPending=false;revealCaret()}
+  },150);
+}
+function revealCaret(){
+  if(document.activeElement!==ed||$("s-edit").hidden)return;
+  var lh=parseFloat(getComputedStyle(ed).lineHeight)||20,margin=lh*3;
+  var y=yOf(ed.selectionEnd),top=ed.scrollTop,h=ed.clientHeight;
+  if(y+lh>top+h-margin)ed.scrollTop=y+lh-h+margin;
+  else if(y<top)ed.scrollTop=Math.max(0,y-margin);
+}
+function touchCount(e){touching=e.touches.length;if(!touching)settle()}
+document.addEventListener("touchstart",function(e){touching=e.touches.length;clearTimeout(settleT)},{passive:true,capture:true});
+document.addEventListener("touchend",touchCount,{passive:true,capture:true});
+document.addEventListener("touchcancel",touchCount,{passive:true,capture:true});
+if(window.visualViewport){window.visualViewport.addEventListener("resize",vv);window.visualViewport.addEventListener("scroll",settle)}
 
 /* メニュー */
 function closeMenu(){$("menu").hidden=true;$("menu-bd").hidden=true}
