@@ -41,12 +41,12 @@ padding:calc(env(safe-area-inset-top,0px) + 5px) calc(env(safe-area-inset-right,
 .ck input{width:22px;height:22px;accent-color:var(--accent)}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
 .edwrap{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
-#ed{flex:1;min-height:0;width:100%;border:0;border-radius:0;resize:none;outline:none;background:var(--bg);font-size:18px;
+#ed{flex:1;min-height:0;width:100%;border:0;border-radius:0;resize:none;outline:none;background:var(--bg);font-size:13px;
 font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.55;
-padding:14px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 48px) calc(env(safe-area-inset-left,0px) + 16px)}
-#ccount{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:3;background:rgba(30,30,30,.85);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:3px 12px;font-size:13px;line-height:1.5;pointer-events:none}
-html.kb #ccount,.edwrap:focus-within #ccount{bottom:6px}
-html.kb #ed,#ed:focus{padding-bottom:40px}
+padding:14px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 16px)}
+html.kb #ed{padding-bottom:14px}
+#ccount{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:rgba(30,30,30,.85);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:2px 10px;font-size:12px;line-height:1.5;white-space:nowrap}
+.sp{display:flex;justify-content:center;min-width:0}
 #menu-bd{position:fixed;inset:0;z-index:19}
 #menu{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + var(--vt,0px) + 46px);right:calc(env(safe-area-inset-right,0px) + 8px);min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-radius:8px}
@@ -81,7 +81,7 @@ html.kb #ed,#ed:focus{padding-bottom:40px}
 <button id="b-bot" aria-label="末尾へ">▼</button>
 <button id="b-re" class="off" aria-label="元に戻す"><span class="ic ic-re"></span></button>
 <button id="b-un" class="off" aria-label="やり直し"><span class="ic ic-un"></span></button>
-<span class="sp"></span>
+<span class="sp"><span id="ccount">0文字</span></span>
 <button id="b-emenu" aria-label="メニュー">≡</button>
 </div>
 <div class="bar sub" id="fbar" hidden>
@@ -91,7 +91,6 @@ html.kb #ed,#ed:focus{padding-bottom:40px}
 </div>
 <div class="edwrap">
 <textarea id="ed" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-<div id="ccount">0文字</div>
 </div>
 </section>
 
@@ -105,8 +104,9 @@ html.kb #ed,#ed:focus{padding-bottom:40px}
 <script>
 (function(){
 "use strict";
-var KEY="plainNote.v1",FONTS=[8,9,10,11,12,13,14,16,18,20,22,26];
-var S={files:[],sort:"asc",font:18,theme:null};
+var KEY="plainNote.v1",FONTS=[8,9,10,11,12,13,14,15,16,18,20,22,26];
+function fLabel(px){return px<=13?px-1:px} /* 表示上は13を避ける: 実寸13px=「12」 */
+var S={files:[],sort:"asc",font:13,theme:null};
 try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.files))S=Object.assign(S,r)}catch(e){}
 var $=function(id){return document.getElementById(id)};
 var ed=$("ed"),checked=new Set(),tchecked=new Set(),curId=null,saveT=null,toastT=null,warned=false;
@@ -314,8 +314,8 @@ $("b-emenu").onclick=function(){
   openMenu(function(){return[
     {t:"検索",fn:openFind},
     {t:"本文コピー",fn:copyBody},
-    {t:"文字を大きく(現在 "+S.font+")",keep:true,fn:function(){var i=FONTS.indexOf(S.font);if(i<0)i=FONTS.indexOf(18);S.font=FONTS[Math.min(FONTS.length-1,i+1)];applyFont();save()}},
-    {t:"文字を小さく(現在 "+S.font+")",keep:true,fn:function(){var i=FONTS.indexOf(S.font);if(i<0)i=FONTS.indexOf(18);S.font=FONTS[Math.max(0,i-1)];applyFont();save()}},
+    {t:"文字を大きく(現在 "+fLabel(S.font)+")",keep:true,fn:function(){var i=FONTS.indexOf(S.font);if(i<0)i=FONTS.indexOf(13);S.font=FONTS[Math.min(FONTS.length-1,i+1)];applyFont();save()}},
+    {t:"文字を小さく(現在 "+fLabel(S.font)+")",keep:true,fn:function(){var i=FONTS.indexOf(S.font);if(i<0)i=FONTS.indexOf(13);S.font=FONTS[Math.max(0,i-1)];applyFont();save()}},
     {t:isDark()?"通常画面に切り替え":"ダーク画面に切り替え",fn:function(){S.theme=isDark()?"light":"dark";applyTheme();save()}}]});
 };
 
@@ -370,7 +370,7 @@ function ensureCaret(){
   var pos=ed.selectionEnd;
   var lh=parseFloat(getComputedStyle(ed).lineHeight)||28;
   var y=yOf(pos),top=y,bottom=y+lh;
-  var cc=$("ccount"),margin=(cc?cc.offsetHeight:26)+18;
+  var margin=18;
   var viewH=ed.clientHeight;
   if(bottom>ed.scrollTop+viewH-margin){ed.scrollTop=bottom-viewH+margin}
   else if(top<ed.scrollTop+8){ed.scrollTop=Math.max(0,top-8)}
@@ -451,7 +451,7 @@ function histApply(undo){
   function reveal(){
     if(document.activeElement!==ed)return;
     var lh=parseFloat(getComputedStyle(ed).lineHeight)||28,y=yOf(c);
-    var margin=($("ccount").offsetHeight||26)+18,vh=ed.clientHeight;
+    var margin=18,vh=ed.clientHeight;
     if(y<ed.scrollTop+8||y+lh>ed.scrollTop+vh-margin)ed.scrollTop=Math.max(0,y-vh*0.4);
   }
   reveal();[80,250].forEach(function(ms){setTimeout(reveal,ms)});
