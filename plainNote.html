@@ -13,7 +13,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#000;--text:#fff;--muted:#9a9a9a;--line:#333;--accent:#7fb0ff;--danger:#ff8577;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#000;--surface:#000;--text:#fff;--muted:#9a9a9a;--line:#333;--accent:#7fb0ff;--danger:#ff8577;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg)}
+html{-webkit-tap-highlight-color:transparent;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg)}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
@@ -45,7 +45,7 @@ padding:calc(env(safe-area-inset-top,0px) + 5px) calc(env(safe-area-inset-right,
 font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.55;
 padding:14px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 16px)}
 html.kb #ed{padding-bottom:14px}
-#ed,#ed:read-only{color:var(--text);-webkit-text-fill-color:var(--text);opacity:1}
+#ed,#ed:read-only{-webkit-tap-highlight-color:transparent;-webkit-user-select:text;user-select:text;color:var(--text);-webkit-text-fill-color:var(--text);opacity:1}
 #ccount{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:rgba(30,30,30,.85);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:2px 10px;font-size:12px;line-height:1.5;white-space:nowrap}
 .sp{display:flex;justify-content:center;min-width:0}
 #menu-bd{position:fixed;inset:0;z-index:19}
@@ -106,7 +106,7 @@ html.kb #ed{padding-bottom:14px}
 <script>
 (function(){
 "use strict";
-var VERSION="v2026.12.18-7";
+var VERSION="v2026.12.18-8";
 var KEY="plainNote.v1",FONTS=[8,9,10,11,12,13,14,15,16,18,20,22,26];
 function fLabel(px){return px<=13?px-1:px} /* 表示上は13を避ける: 実寸13px=「12」 */
 var S={files:[],sort:"asc",font:13,theme:null};
@@ -360,14 +360,21 @@ function unro(){if(ed.readOnly)ed.readOnly=false}
 ed.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")unro()});
 ed.addEventListener("keydown",unro);
 /* 編集中でないときは読み取り専用にしておく(キーボードが出ないのでiPhoneが画面をずらさない) */
-ed.addEventListener("blur",function(){ed.readOnly=true});
+var refocusing=false;
+ed.addEventListener("blur",function(){if(!refocusing)ed.readOnly=true});
+/* 読み取り専用のままフォーカスが残っている状態(別アプリから戻った時など)を解消 */
+function resetFocus(){if(document.activeElement===ed&&ed.readOnly){refocusing=false;ed.blur()}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)resetFocus()});
+window.addEventListener("pageshow",resetFocus);
 
 /* タッチ: iPhone任せのフォーカスをやめ、▲▼と同じ「画面をずらさないフォーカス」で編集を始める */
 function editing(){return document.activeElement===ed&&!ed.readOnly}
 function startEdit(s,e){
-  ed.readOnly=false;
+  refocusing=true;
   if(document.activeElement===ed)ed.blur();
+  ed.readOnly=false;
   ed.focus({preventScroll:true});
+  refocusing=false;
   ed.setSelectionRange(s,e);
 }
 /* タップ位置 → 文字位置(ミラーを本文の真上に重ねて調べる) */
@@ -422,9 +429,11 @@ $("b-find").onclick=find;
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();find()}});
 ["b-find","b-top","b-bot","b-re","b-un"].forEach(function(id){$(id).addEventListener("pointerdown",function(e){e.preventDefault()})});
 function jump(toEnd){
-  var wasRO=ed.readOnly;ed.readOnly=false;
-  if(wasRO&&document.activeElement===ed)ed.blur();
+  refocusing=true;
+  if(ed.readOnly&&document.activeElement===ed)ed.blur();
+  ed.readOnly=false;
   ed.focus({preventScroll:true});
+  refocusing=false;
   var n=toEnd?ed.value.length:0;
   ed.setSelectionRange(n,n);
   ed.scrollTop=toEnd?ed.scrollHeight:0;
@@ -493,9 +502,11 @@ function histRecord(){
 function histApply(undo){
   if(undo?hidx===0:hidx>=hist.length)return;
   var e=undo?hist[hidx-1]:hist[hidx];
-  var wasRO=ed.readOnly;ed.readOnly=false;
-  if(wasRO&&document.activeElement===ed)ed.blur();
+  refocusing=true;
+  if(ed.readOnly&&document.activeElement===ed)ed.blur();
+  ed.readOnly=false;
   ed.focus({preventScroll:true});
+  refocusing=false;
   var from=e.p,to=e.p+(undo?e.ins.length:e.rem.length),txt=undo?e.rem:e.ins;
   ed.setRangeText(txt,from,to,"end");
   var c=from+txt.length;ed.setSelectionRange(c,c);
