@@ -140,7 +140,25 @@ const BAGROWS=[
 ".##########.",
 "..########..",
 "...######..."];
-const BAG=spr(BAGROWS,3),BAGD=spr(BAGROWS,2);
+const BAG=spr(BAGROWS);
+// コイン(回転アニメ用に4コマ)
+const COIN=[spr([".###.","##o##","##o##","##o##",".###."]),spr([".#.","#o#","#o#","#o#",".#."]),spr(["#","#","#","#","#"]),null];COIN[3]=COIN[1];
+const COIN_LIFE=6; // 秒。最後の2秒は点滅して消える
+const MINE_SPR=spr([
+"........######........",
+"......##########......",
+"....##############....",
+"...################...",
+"..######oooooo######..",
+"..#####oooooooo#####..",
+".#####oooooooooo#####.",
+".#####oooo##oooo#####.",
+"######ooo####ooo######",
+"######oo######oo######",
+"######oooooooooo######",
+"......................",
+"..#.#.#.#.#.#.#.#.#.#.",
+"######################"]);
 const BOSS=spr([
 "#................#",
 "##..............##",
@@ -178,6 +196,8 @@ const AREAS=[
 {n:'荒野',x:128,y:128,w:44,h:44,t:3,cnt:4,bg:600,pat:ROCK},
 {n:'魔王城',x:278,y:48,w:44,h:44,t:5,cnt:1,bg:1500,pat:null}];
 const HOUSE={x:30,y:340};
+// 採掘場: 一定時間ごとに乗るとコインが噴き出す
+const MINE={x:290,y:400,w:44,h:28,cd:15,gold:25};let mineT=0;
 
 let P,E,F,D,T,paused,over,bonusT,bonusOn=false,grace=0,last=0,mode='field',area=null,saved={x:0,y:0},after=null;
 const joy={x:0,y:0},keys={};
@@ -191,7 +211,7 @@ const kbR=()=>Math.max(.3,1/(1+.12*(P.wp+P.ar+P.hl*.5)));
 const hpK=dmg=>Math.min(2.5,.5+3*dmg/P.mhp);
 
 function reset(){
-  P={x:80,y:392,vx:0,vy:0,hp:30,mhp:30,gold:0,wp:0,ar:0,hl:0,inv:0,r:10};
+  P={x:80,y:392,vx:0,vy:0,hp:30,mhp:30,gold:0,wp:0,ar:0,hl:0,inv:0,hurt:0,r:10};mineT=0;
   E=[];F=[];D=[];mode='field';area=null;paused=false;over=false;
   $('over').classList.remove('on');$('shop').classList.remove('on');
 }
@@ -199,12 +219,12 @@ function input(){
   let ix=joy.x+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),iy=joy.y+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}return[ix,iy];
 }
-function mk(t,x,y){return{t,x,y,vx:0,vy:0,hp:t.hp,cd:0,fl:0,on:true}}
+function mk(t,x,y){return{t,x,y,vx:0,vy:0,hp:t.hp,cd:0,fl:0,on:true,sp:.8+Math.random()*.4,fk:Math.random()*2-1}}
 function enter(a){
   const dx=P.x-(a.x+a.w/2),dy=P.y-(a.y+a.h/2);
   area=a;saved={x:P.x,y:P.y};mode='battle';
   if(Math.abs(dx)>Math.abs(dy)){P.x=dx<0?26:W-26;P.y=H/2}else{P.x=W/2;P.y=dy<0?26:H-26}
-  P.vx=P.vy=0;P.inv=.6;grace=.6;E=[];F=[];D=[];T=0;bonusT=4+Math.random()*10;bonusOn=Math.random()<.2;
+  P.vx=P.vy=0;P.inv=.6;P.hurt=0;grace=.6;E=[];F=[];D=[];T=0;bonusT=4+Math.random()*10;bonusOn=Math.random()<.2;
   const t=TYPES[a.t];
   for(let i=0;i<a.cnt;i++){
     let x,y,k=0;
@@ -228,9 +248,30 @@ function spawnBonus(){
   float(W/2,40,'ボーナス出現!');
 }
 function float(x,y,s){F.push({x,y,s,t:.8})}
+function scatter(x,y,total){
+  const k=Math.min(total,Math.max(3,Math.min(16,Math.round(total/6))));
+  const per=Math.floor(total/k);let rem=total-per*k;
+  for(let i=0;i<k;i++){const an=Math.random()*6.283,sp=80+Math.random()*140;
+    D.push({x,y,g:per+(rem-->0?1:0),h:4,vh:140+Math.random()*90,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,life:COIN_LIFE,age:0,ph:Math.floor(Math.random()*4)})}
+}
 function gain(e){
   if(e.t.boss)P.gold+=e.t.gold;
-  else{const an=Math.random()*6.283,sp=160+Math.random()*60;D.push({x:e.x,y:e.y,g:e.gold||e.t.gold,h:0,vh:170,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,big:!!e.t.bonus})}
+  else scatter(e.x,e.y,e.gold||e.t.gold);
+}
+function updDrops(dt){
+  const f2=Math.exp(-3.5*dt);
+  for(const d of D){d.age+=dt;d.life-=dt;d.h+=d.vh*dt;d.vh-=420*dt;if(d.h<=0){d.h=0;d.vh=d.vh<-60?-d.vh*.35:0}d.x=Math.max(8,Math.min(W-8,d.x+d.vx*dt));d.y=Math.max(8,Math.min(H-8,d.y+d.vy*dt));d.vx*=f2;d.vy*=f2}
+  D=D.filter(d=>{if(d.life<=0)return false;if(d.age>.3&&d.h<6&&Math.hypot(P.x-d.x,P.y-d.y)<P.r+8){P.gold+=d.g;float(d.x,d.y-14,'+'+d.g);return false}return true});
+  for(const o of F){o.t-=dt;o.y-=24*dt}
+  F=F.filter(o=>o.t>0);
+}
+function drawDrops(){
+  for(const d of D){
+    if(d.life<2&&Math.floor(d.life*10)%2)continue;
+    const c=COIN[(d.ph+Math.floor(d.age*10))%4];
+    g.fillStyle=FG;g.fillRect(Math.round(d.x-3),Math.round(d.y+6),6,1);
+    g.drawImage(c,Math.round(d.x-c.width/2),Math.round(d.y-c.height/2-d.h));
+  }
 }
 
 function updField(dt){
@@ -238,6 +279,9 @@ function updField(dt){
   P.x=Math.max(16,Math.min(W-16,P.x+ix*SPD*dt));P.y=Math.max(16,Math.min(H-16,P.y+iy*SPD*dt));
   for(const a of AREAS)if(P.x>a.x-4&&P.x<a.x+a.w+4&&P.y>a.y-4&&P.y<a.y+a.h+4){enter(a);return}
   if(P.x>HOUSE.x-8&&P.x<HOUSE.x+48&&P.y>HOUSE.y-8&&P.y<HOUSE.y+48){paused=true;shop();$('shop').classList.add('on')}
+  const m=MINE;
+  if(mineT>=m.cd&&P.x>m.x-4&&P.x<m.x+m.w+4&&P.y>m.y-4&&P.y<m.y+m.h+4){mineT=0;scatter(m.x+m.w/2,m.y+m.h/2,m.gold);float(m.x+m.w/2,m.y-12,'ザクザク!')}
+  updDrops(dt);
 }
 
 function updBattle(dt){
@@ -246,7 +290,7 @@ function updBattle(dt){
   P.x+=(ix*SPD+P.vx)*dt;P.y+=(iy*SPD+P.vy)*dt;P.vx*=f;P.vy*=f;
   if(grace<=0&&((P.x<16&&ix<-.3)||(P.x>W-16&&ix>.3)||(P.y<16&&iy<-.3)||(P.y>H-16&&iy>.3))){leave();return}
   P.x=Math.max(16,Math.min(W-16,P.x));P.y=Math.max(16,Math.min(H-16,P.y));
-  if(P.inv>0)P.inv-=dt;
+  if(P.inv>0)P.inv-=dt;if(P.hurt>0)P.hurt-=dt;
   const left=E.filter(e=>!e.t.bonus).length;
   if(left>0&&bonusOn){bonusT-=dt;if(bonusT<=0){spawnBonus();bonusOn=false}}
   for(const e of E){
@@ -258,7 +302,10 @@ function updBattle(dt){
       if(e.x<-40||e.x>W+40)e.hp=0;
     }else{
       if(d<e.t.aggro)e.on=true;
-      if(e.on&&Math.hypot(e.vx,e.vy)<30){e.x+=dx/d*e.t.spd*dt;e.y+=dy/d*e.t.spd*dt}
+      if(e.on&&Math.hypot(e.vx,e.vy)<30){
+        // それぞれ回り込む向き(fk)と速さ(sp)が違うので、ばらばらの方向から寄ってくる
+        const off=e.fk*Math.min(70,d*.6),tx=P.x-dy/d*off-e.x,ty=P.y+dx/d*off-e.y,td=Math.hypot(tx,ty)||1,v=e.t.spd*e.sp;
+        e.x+=tx/td*v*dt;e.y+=ty/td*v*dt}
       e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=f;e.vy*=f;
       e.x=Math.max(10,Math.min(W-10,e.x));e.y=Math.max(10,Math.min(H-10,e.y));
     }
@@ -268,7 +315,7 @@ function updBattle(dt){
       const dP=e.t.bonus?0:Math.max(1,Math.round(e.t.atk*(.9+Math.random()*.2)-def()));
       e.hp-=dE;P.hp-=dP;e.on=true;
       const kP=(110+e.t.pow*70)*kbR()*hpK(dP),kE=100+atk()*3;
-      if(!e.t.bonus){P.vx=nx*kP;P.vy=ny*kP;P.inv=.4}
+      if(!e.t.bonus){P.vx=nx*kP;P.vy=ny*kP;P.inv=.4;P.hurt=.4}
       e.vx=-nx*kE;e.vy=-ny*kE;
       e.cd=.6;e.fl=.15;
       float(e.x,e.y-e.t.r-14,String(dE));if(dP)float(P.x,P.y-26,'-'+dP);
@@ -276,14 +323,14 @@ function updBattle(dt){
       if(P.hp<=0&&!over){P.hp=0;over=true;showOv('やられた…','所持金が半分になった',()=>{P.gold=Math.floor(P.gold/2);leave()})}
     }
   }
+  // 敵同士が重ならないように押し合う
+  for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(a.t.bonus||b.t.bonus)continue;
+    const ex=b.x-a.x,ey=b.y-a.y,ed=Math.hypot(ex,ey)||.01,mn=a.t.r+b.t.r+2;
+    if(ed<mn){const push=(mn-ed)/2,ux=ex/ed,uy=ey/ed;a.x-=ux*push;a.y-=uy*push;b.x+=ux*push;b.y+=uy*push}}
   const before=E.filter(e=>!e.t.bonus).length;
   E=E.filter(e=>e.hp>0);
-  if(before>0&&E.filter(e=>!e.t.bonus).length==0&&area.t!=5)float(W/2,H/2,'殲滅!');
-  const f2=Math.exp(-3.5*dt);
-  for(const d of D){d.h+=d.vh*dt;d.vh-=360*dt;if(d.h<=0){d.h=0;d.vh=0}d.x=Math.max(10,Math.min(W-10,d.x+d.vx*dt));d.y=Math.max(10,Math.min(H-10,d.y+d.vy*dt));d.vx*=f2;d.vy*=f2}
-  D=D.filter(d=>{if(d.h<=0&&Math.hypot(d.vx,d.vy)<20&&Math.hypot(P.x-d.x,P.y-d.y)<P.r+10){P.gold+=d.g;float(d.x,d.y-20,'+'+d.g+'G');return false}return true});
-  for(const o of F){o.t-=dt;o.y-=24*dt}
-  F=F.filter(o=>o.t>0);
+  if(before>0&&E.filter(e=>!e.t.bonus).length==0&&area.t!=5)float(W/2,H/2,'COMPLETE!');
+  updDrops(dt);
 }
 
 const HEART=spr([
@@ -327,21 +374,26 @@ function drawArea(a){
   }else drawCastle(a.x,a.y+2,1);
   label(a.n,a.x+a.w/2,a.y+a.h+13);
 }
-function drawHero(){if(P.inv>0&&mode=='battle'&&Math.floor(T*20)%2)return;g.drawImage(HERO,Math.round(P.x-HERO.width/2),Math.round(P.y-HERO.height/2))}
+function drawHero(){if(P.hurt>0&&mode=='battle'&&Math.floor(T*20)%2)return;g.drawImage(HERO,Math.round(P.x-HERO.width/2),Math.round(P.y-HERO.height/2))}
 function drawField(){
   dots();AREAS.forEach(drawArea);
   const h=HOUSE;g.save();g.translate(h.x,h.y);g.scale(3,3);g.fillStyle=FG;
   for(let r=0;r<7;r++)g.fillRect(7-r,r,2+r*2,1);
   g.fillRect(2,7,12,9);g.fillStyle=BG;g.fillRect(6,11,4,5);g.restore();
   label('強化の店',h.x+24,h.y+60);
+  const m=MINE,ok=mineT>=m.cd;g.drawImage(MINE_SPR,m.x,m.y);
+  // 残り時間ゲージ(たまると点滅)
+  g.fillStyle=FG;g.fillRect(m.x+2,m.y-7,m.w-4,4);g.fillStyle=BG;g.fillRect(m.x+3,m.y-6,m.w-6,2);
+  if(!ok||Math.floor(performance.now()/250)%2){g.fillStyle=FG;g.fillRect(m.x+3,m.y-6,Math.round((m.w-6)*Math.min(1,mineT/m.cd)),2)}
+  if(ok&&Math.floor(performance.now()/250)%2){g.fillStyle=FG;for(const[sx,sy]of[[6,4],[38,6],[22,-12],[2,18],[42,20]]){g.fillRect(m.x+sx,m.y+sy-1,1,3);g.fillRect(m.x+sx-1,m.y+sy,3,1)}}
+  label(ok?'採掘場 OK!':'採掘場',m.x+m.w/2,m.y+m.h+13);
+  drawDrops();
   drawHero();
+  for(const o of F)label(o.s,o.x,o.y,13,1);
 }
 function drawBattle(){
   dots();
-  for(const d of D){
-    g.fillStyle=FG;g.fillRect(Math.round(d.x-5),Math.round(d.y+5),10,2);
-    const c=d.big?BAG:BAGD;g.drawImage(c,Math.round(d.x-c.width/2),Math.round(d.y-c.height/2-d.h));
-  }
+  drawDrops();
   const L=E.map(e=>({y:e.y,e})).concat([{y:P.y,p:1}]).sort((a,b)=>a.y-b.y);
   for(const o of L){
     if(o.p)drawHero();
@@ -398,7 +450,7 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 
 function loop(t){
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(!paused&&!over){mode=='field'?updField(dt):updBattle(dt)}
+  if(!paused&&!over){mineT+=dt;mode=='field'?updField(dt):updBattle(dt)}
   tg.clearRect(0,0,tc.width,tc.height);
   mode=='field'?drawField():drawBattle();
   hud();requestAnimationFrame(loop);
