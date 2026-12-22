@@ -31,6 +31,11 @@ header .sp{width:76px}
 .node i u{text-decoration:none;color:#F0C020}
 .node.now{border-color:#F0E442;box-shadow:0 0 0 3px rgba(240,228,66,.35)}
 .node.lock{background:#161a23;border-color:#394055}
+#map.busy{pointer-events:none}
+.node.rev{animation:rev 1s ease-out both}
+.node.rev b{animation:num 1s ease-out both}
+@keyframes rev{0%{box-shadow:0 0 0 0 rgba(240,228,66,0)}30%{transform:scale(1.18);background:#3a3f1c;border-color:#F0E442;box-shadow:0 0 30px 14px rgba(240,228,66,.85)}100%{transform:scale(1);box-shadow:0 0 0 3px rgba(240,228,66,.35)}}
+@keyframes num{0%,30%{opacity:0;transform:translateY(10px) scale(.6);filter:blur(5px)}100%{opacity:1;transform:none;filter:blur(0)}}
 #menuBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;font-size:22px;padding:4px 12px}
 #cnt{position:absolute;top:calc(env(safe-area-inset-top,0px) + 18px);right:70px;font-size:.9rem;color:var(--mut)}
 #logo{width:120px;height:120px;border-radius:26px}
@@ -288,7 +293,7 @@ function win(){
   if(best===undefined)best=optimal(start,3e6);
   const n=best===null?1:moves<=best?3:moves===best+1?2:1;
   stars[stage]=Math.max(stars[stage]||0,n);
-  if(stage>cleared)cleared=stage;
+  if(stage>cleared){cleared=stage;newUnlock=cleared+1}
   save();
   $('stars').innerHTML=starHtml(n);
   $('wt').innerHTML=`ステージ${stage}<br>クリア!`;
@@ -305,7 +310,8 @@ function confetti(cols){
   const t0=performance.now();cfOn=true;
   (function f(t){
     g.clearRect(0,0,W,H);
-    if(!cfOn||t-t0>3600){g.clearRect(0,0,W,H);cfOn=false;return}
+    if(!cfOn||t-t0>3800){g.clearRect(0,0,W,H);cfOn=false;return}
+    g.globalAlpha=Math.min(1,(3800-(t-t0))/1200);
     ps.forEach(p=>{p.x+=p.vx+Math.sin(p.r)*dpr;p.y+=p.vy;p.r+=p.vr;
       g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(1,Math.cos(p.r*2));g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});
     requestAnimationFrame(f);
@@ -313,22 +319,24 @@ function confetti(cols){
 }
 
 function show(id){
+  $('map').classList.remove('busy');
   clearTimeout(winTimer);cfOn=false;updCount();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   $('win').style.display='none';
 }
 
-// ステージマップ:4列のジグザグ(下から上へ)。上端に近づくと先を描き足す
+// ステージマップ:4列のジグザグ(下から上へ)。遊べる最新ステージと、その次の1つだけ表示
 const ROW=84,COLS=4,NS=56;
+let newUnlock=0;
 function posOf(i,w,h){
   const row=Math.floor(i/COLS),c=i%COLS,col=row%2?COLS-1-c:c;
   const pitch=(w-NS-48)/(COLS-1);
   return [24+NS/2+col*pitch,h-44-row*ROW];
 }
 function mapH(count){return Math.ceil(count/COLS)*ROW+50}
-function drawMap(count){
-  count=Math.ceil(count/COLS)*COLS;shown=count;
-  const p=$('path'),w=p.clientWidth,h=mapH(count);
+function drawMap(rev){
+  const count=cleared+2;               // 1〜cleared+1が遊べる、cleared+2が半透明
+  const p=$('path'),w=p.clientWidth,h=Math.max(mapH(count),$('scroll').clientHeight);
   p.style.height=h+'px';
   let ln='';
   for(let i=1;i<count;i++){const [a,b]=posOf(i-1,w,h),[c,d]=posOf(i,w,h);ln+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`}
@@ -336,7 +344,7 @@ function drawMap(count){
   for(let i=0;i<count;i++){
     const st=i+1,[x,y]=posOf(i,w,h),b=document.createElement('button');
     const open=st<=cleared+1;
-    b.className='node'+(!open?' lock':st===cleared+1?' now':'');
+    b.className='node'+(!open?' lock':st===cleared+1?' now':'')+(rev&&st===rev?' rev':'');
     b.style.left=x+'px';b.style.top=y+'px';
     if(open){
       b.innerHTML=`<b>${st}</b>`+(st<=cleared&&stars[st]?`<i>${starHtml(stars[st])}</i>`:'');
@@ -349,18 +357,15 @@ function drawMap(count){
 }
 function openMap(){
   show('map');
-  drawMap(cleared+24);
+  const rev=newUnlock;newUnlock=0;
+  drawMap(rev);
   const sc=$('scroll'),w=$('path').clientWidth,h=$('path').offsetHeight;
   sc.scrollTop=posOf(cleared,w,h)[1]-sc.clientHeight*.6;
-}
-$('scroll').addEventListener('scroll',()=>{
-  const sc=$('scroll');
-  if(sc.scrollTop<300){
-    const old=$('path').offsetHeight,top=sc.scrollTop;
-    drawMap(shown+8);
-    sc.scrollTop=top+$('path').offsetHeight-old;
+  if(rev){   // 新ステージ解放の約1秒間は操作不能
+    $('map').classList.add('busy');
+    setTimeout(()=>{$('map').classList.remove('busy');const n=document.querySelector('.node.rev');if(n)n.classList.remove('rev')},1100);
   }
-},{passive:true});
+}
 
 function play(st){
   stage=st;show('game');
