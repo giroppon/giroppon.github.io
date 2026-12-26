@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>残高をLINE用に整形</title>
+<meta name="claude:search" content="スプレッドシートから貼り付けた口座と銀行と月別残高を、選んだ月だけLINE送信用の文章に整形するツール。列をそろえた表形式でコピーできる。">
+<style>
+:root{box-sizing:border-box;--bg:#eef3f1;--paper:#fff;--ink:#17302a;--sub:#526b64;--line:#b9ccc5;--acc:#0b6b50;--on:#fff;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a17;--paper:#18261f;--ink:#e3efea;--sub:#9bb5ac;--line:#35504700;--line:#355047;--acc:#4cc79f;--on:#08211a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a17;--paper:#18261f;--ink:#e3efea;--sub:#9bb5ac;--line:#355047;--acc:#4cc79f;--on:#08211a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem 1rem 2rem}
+h1{font-size:1.35rem;margin:0 0 .25rem}
+p{margin:.25rem 0;color:var(--sub);font-size:.875rem}
+label{display:block;margin:1rem 0 .25rem;font-weight:600}
+textarea,input,select,button{font:inherit;width:100%;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:.6rem}
+textarea{height:9rem;white-space:pre;tab-size:12}
+.row{display:flex;gap:.75rem}.row>div{flex:1}
+pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.8rem;min-height:6rem;white-space:pre;overflow-x:auto;font:inherit;font-variant-numeric:tabular-nums;margin:0}
+button{margin-top:.75rem;background:var(--acc);color:var(--on);border:0;font-weight:700}
+button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<main>
+<h1>残高をLINE用に整形</h1>
+<p>見出し行を含めて、左から「口座の持ち主、銀行名、各月の残高」の範囲をコピーして貼り付けてください。入力内容は保存も送信もしません。</p>
+<label for="src">表の貼り付け</label>
+<textarea id="src" placeholder="名義&#9;銀行名&#9;2026年11月&#9;2026年12月&#10;口座1&#9;銀行1&#9;100,000&#9;120,000"></textarea>
+<div class="row">
+<div><label for="month">送る月</label><select id="month"></select></div>
+<div><label for="yen">金額の記号</label><select id="yen"><option value="¥">¥</option><option value="\">\</option><option value="">なし</option></select></div>
+</div>
+<div class="row">
+<div><label for="h1">1列目の見出し</label><input id="h1" value="口座"></div>
+<div><label for="h2">2列目の見出し</label><input id="h2" value="銀行"></div>
+</div>
+<label>送る文章</label>
+<pre id="out"></pre>
+<button id="copy" disabled>コピー</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let head=[],rows=[];
+const dateLabel=s=>s.replace(/^(\d{4})[\/\-.年](\d{1,2})月?([\/\-.]?\d{1,2}日?)?$/,(m,y,mo)=>y+'/'+mo.padStart(2,'0'));
+// LINEで幅がそろうように、文字をすべて全角にする
+const wide=s=>s.normalize('NFKC').replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)).replace(/ /g,'　');
+// 「合計」「残高」の行は、上に罫線を入れる
+const isSum=r=>/合計|残高/.test((r[0]||'')+(r[1]||''));
+function parse(){
+  const t=$('src').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t').map(c=>c.trim()));
+  head=t.shift()||[];rows=t;
+  // 結合セルで空欄になる名義・銀行名は上の行を引き継ぐ
+  rows.forEach((r,i)=>{if(i&&!isSum(r)&&!isSum(rows[i-1])){for(const c of[0,1])if(!r[c])r[c]=rows[i-1][c]}});
+  const sel=$('month');sel.innerHTML='';
+  let last=null;
+  for(let c=2;c<head.length;c++){
+    if(!head[c])continue;
+    sel.add(new Option(dateLabel(head[c]),c));
+    if(rows.some(r=>r[c]))last=c;
+  }
+  if(last!==null)sel.value=last;
+  render();
+}
+function money(v){
+  if(!v)return '-';
+  const s=v.normalize('NFKC').replace(/[¥\\,円\s]/g,'').replace(/^[▲△]/,'-').replace(/^\((.*)\)$/,'-$1');
+  if(s===''||isNaN(s))return v;
+  const n=Number(s);
+  return (n<0?'-':'')+$('yen').value+Math.abs(n).toLocaleString('ja-JP');
+}
+function render(){
+  const c=Number($('month').value);
+  const ok=c>=2&&rows.length>0;
+  $('copy').disabled=!ok;$('copy').textContent='コピー';
+  if(!ok){
+    $('out').textContent=$('src').value.trim()?'月の列が読み取れません。見出し行と3列以上を含めて貼り付けてください。':'表を貼り付けると、ここに表示されます。';
+    return;
+  }
+  const table=[[$('h1').value,$('h2').value,dateLabel(head[c])],...rows.map(r=>[wide(r[0]||(isSum(r)?'':'-')),wide(r[1]||(isSum(r)?'':'-')),money(r[c])])];
+  table[0][0]=wide(table[0][0]);table[0][1]=wide(table[0][1]);
+  const w=[0,1].map(i=>Math.max(...table.map(r=>[...r[i]].length))+1);
+  const lines=table.map(r=>r[0]+'　'.repeat(w[0]-[...r[0]].length)+r[1]+'　'.repeat(w[1]-[...r[1]].length)+r[2]);
+  const rule='─'.repeat(w[0]+w[1]+5);
+  $('out').textContent=lines.flatMap((l,i)=>i&&(i===1||isSum(rows[i-1]))?[rule,l]:[l]).join('\n');
+}
+$('src').addEventListener('input',parse);
+$('month').addEventListener('change',render);
+$('yen').addEventListener('change',render);
+$('h1').addEventListener('input',render);
+$('h2').addEventListener('input',render);
+$('copy').addEventListener('click',async()=>{
+  const text=$('out').textContent;
+  try{await navigator.clipboard.writeText(text);$('copy').textContent='コピーしました'}
+  catch(e){
+    const r=document.createRange();r.selectNodeContents($('out'));
+    const s=getSelection();s.removeAllRanges();s.addRange(r);
+    $('copy').textContent='選択しました。長押しでコピーしてください';
+  }
+});
+render();
+</script>
+</body>
+</html>
