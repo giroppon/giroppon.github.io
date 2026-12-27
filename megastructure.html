@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>大架構のふもと</title>
+<meta name="claude:search" content="ポストアポカリプスの街を舞台にした会話劇ゲームの序盤サンプル。黒いマップを指で動かし、人のアイコンをタップすると、トーク画面風の会話が始まる。スマホ向けのアドベンチャー、ノベルゲーム。">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#e8e4dc;font-family:"Hiragino Kaku Gothic ProN",sans-serif;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation}
+#map{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#world{position:absolute;width:2200px;height:2400px;background:radial-gradient(#2a2a2a 1px,transparent 1.5px) 0 0/48px 48px;will-change:transform}
+.place{position:absolute;font-size:12px;color:#666;transform:translateX(-50%);white-space:nowrap}
+.pin{position:absolute;width:64px;height:60px;margin:-30px 0 0 -32px;border-radius:18px;background:#e8e4dc;display:grid;place-items:center}
+.pin::after{content:"";position:absolute;bottom:-9px;left:24px;border:8px solid transparent;border-top-color:#e8e4dc;border-bottom:0;border-top-width:10px}
+.pin svg{width:38px;height:38px;fill:#222}
+.pin.new::before{content:"!";position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#b3362c;color:#fff;font:bold 14px/22px sans-serif;text-align:center}
+.pin.done{opacity:.4}
+#next{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));padding:12px 18px;border-radius:24px;background:#5c1d1a;font-size:14px}
+#talk{position:fixed;inset:0;background:#17100f;display:none;flex-direction:column}
+header{display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:#4a1512}
+header button{width:48px;height:40px;font-size:24px}
+header h1{flex:1;text-align:center;font-size:17px;margin-right:48px}
+#log{flex:1;overflow-y:auto;padding:14px 12px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.row{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+.face{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:bold;color:#111}
+.name{font-size:11px;color:#a89c96;margin-bottom:4px}
+.msg{max-width:250px;padding:10px 14px;border-radius:16px;background:#f2efe9;color:#1c1716;font-size:15px;line-height:1.65}
+.me{justify-content:flex-end}
+.me .msg{background:#7a2621;color:#fff}
+.me .name{text-align:right}
+.sys{text-align:center;font-size:12px;color:#c9aaa5;margin:18px 0;line-height:1.8}
+#go{display:block;width:100%;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:#2a1715;font-size:15px}
+</style>
+</head>
+<body>
+<div id="map"><div id="world"></div></div>
+<button id="next"></button>
+<div id="talk">
+<header><button id="back" aria-label="マップに戻る">‹</button><h1 id="who"></h1></header>
+<div id="log"></div>
+<button id="go"></button>
+</div>
+<script>
+// 話者: [名前, 色]
+const P={y:["ヨミ（案内役）","#d98a6c"],t:["道具屋のトワ","#d9c46c"],g:["水汲みのガン","#7fb0c9"],s:["元探索者サジ","#a9a9a9"],m:["測量士ミオ","#a8c98a"],
+h:["灯り屋のハル","#f0b35a"],o:["墓守のオド","#9d93b8"],n:["ニコ（ガンの孫）","#8fd0c0"],e:["記録係のエン","#c9b59a"],r:["帰還者レン","#d8d8d8"],x:["？？？","#c0453a"]};
+// 会話: "話者:セリフ"、"-:" は地の文。need=出現に必要な会話
+const talks=[
+{id:"t",x:1020,y:1160,place:"市場通り",need:[],lines:[
+"y:トワ、今いいか？ 新人がこの街に来たんだ。ここの説明をしてやってほしい。",
+"t:あら、また命知らずが増えたの。いいわよ。ここは灰梯の町。あの大架構から鉄くずを拾って食べてる町。",
+"t:鉄則は三つ。日が落ちたら入らない。知らない階段は下りない。呼ばれても返事をしない。",
+"y:三つ目、前はなかったよな？",
+"t:先週増えたの。",
+"y:……増えた？",
+"t:それとね、ランタンが売り切れ。町のみんなが、夜通し灯りを点けるようになったから。",
+"y:お、おう。新人ども、今のは……あとで俺が確認しておく。"]},
+{id:"g",x:1250,y:1360,place:"共同井戸",need:[],lines:[
+"y:ガンのおっさん。こいつら新人だ。水の話をしてやってくれ。",
+"g:水は一人一日二杯。井戸は大架構の配管につながってる。壁の中を流れてくるのを、分けてもらってるわけだ。",
+"y:ほら、まともな話だろ。安心しろよ。",
+"g:ただな、三日前から水が温かい。",
+"y:温かい？",
+"g:ちょうど人肌だ。それと、汲んでると配管を叩く音がする。三回叩いて、止まる。こっちが三回叩き返すまで、待ってるみたいにな。",
+"y:叩き返してないよな？",
+"g:……うちの孫がな。"]},
+{id:"s",x:780,y:1450,place:"外れの寝床",need:["t","g"],lines:[
+"y:サジさん。大架構に一番深く潜ったあんたから、新人に一言ほしい。",
+"s:帰り道に印をつけろ。壁じゃなく、自分の持ち物にだ。壁の印は動く。",
+"y:……最後の探索隊の話も、聞いていいか。四人とも戻ったって聞いた。",
+"s:ああ、戻ったよ。五人。",
+"y:四人で出たんだろ。",
+"s:誰が増えたのか、誰にも分からん。本人たちにもだ。全員に、子どもの頃の思い出がちゃんとある。",
+"y:待て待て。その五人は今どこにいる。",
+"s:町で普通に暮らしてる。お前も今朝、話したんじゃないか？"]},
+{id:"m",x:1190,y:850,place:"見張り台",need:["s"],lines:[
+"y:ミオ、新人に地図の見方を……おい、顔色が悪いぞ。",
+"m:ヨミさん。私、毎朝、町の端から大架構の壁までを測ってるんです。",
+"m:先月は八百歩でした。今朝は、百十歩です。",
+"y:壁が、近づいてる？",
+"m:壁は動いていません。町の端の杭も、抜けていません。間の地面だけが、減っているんです。",
+"m:それに、夜明け前に昇降機の灯りがつきました。百年、一度も動いていないのに。下から、上がってきています。",
+"y:……新人。探索の予定は三日後だったな。",
+"y:悪い、今夜になるかもしれん。俺も行く。行きたくないけどな！",
+"y:日が落ちる前に、町中を回るぞ。今度は俺も、聞く側だ。"]},
+{id:"h",x:1720,y:980,place:"灯り屋",need:["m"],lines:[
+"y:ハル、探索用の灯りを人数分くれ。今夜使う。",
+"h:ないよ。町じゅうが買っていった。暗くすると、影が一つ多く残るんだってさ。",
+"y:影が？　誰の。",
+"h:分からないから点けてるんだろ。予備は二つだけ。一つは消えにくいやつ、もう一つは……消すと返事をするやつ。",
+"y:一つ目だけでいい。絶対に一つ目だけでいい。"]},
+{id:"n",x:1600,y:1800,place:"井戸の裏の家",need:["m"],lines:[
+"y:ニコ。配管の音に、叩き返したって聞いた。怒らないから教えてくれ。",
+"n:三回叩いたら、三回返ってきたよ。それから、お話ししてくれるようになった。",
+"y:……誰が。",
+"n:下の人。町の人の名前を順番に聞いてくるの。わたし、ちゃんと全部教えてあげた。",
+"n:きのうは「ヨミって人はいつ来るの」って。",
+"y:……新人、ちょっと手を握っててくれ。いや冗談だ。半分は。"]},
+{id:"o",x:420,y:620,place:"墓地",need:["m"],lines:[
+"y:オド爺。新人に、死人が出たときの決まりを教えてやってくれ。",
+"o:決まりは簡単だ。埋めて、名を刻む。だが最近、刻んだ覚えのない墓が増える。",
+"y:誰の名前だ。",
+"o:生きてる連中のだよ。日付は明日になっとる。",
+"y:俺のは。",
+"o:ない。お前のだけは、何度探しても、ない。"]},
+{id:"e",x:450,y:2000,place:"鐘楼の書庫",need:["h","n"],lines:[
+"y:エン、町の記録を見せてくれ。昇降機が前に動いたのはいつだ。",
+"e:百三年前。記録にはこうあります。「案内人が新人を連れて戻った」。",
+"y:戻った？　下りた記録は。",
+"e:ありません。戻った記録だけです。それと、その日から町の人口が合わなくなっています。",
+"e:案内人の名前の欄は、ヨミ。",
+"y:同じ名前なんて、いくらでもいる。……いるよな？"]},
+{id:"r",x:1850,y:420,place:"崩れた高架",need:["o","e"],lines:[
+"y:レン。あんた、戻ってきた五人の一人だな。",
+"r:たぶん私が、増えたほうです。",
+"y:……なんでそう思う。",
+"r:他の四人は、下で何を見たか忘れています。私だけ覚えている。あそこには、この町がもう一つありました。",
+"r:井戸も、市場も、あなたもいた。向こうのあなたは、ずっと新人を待っていました。",
+"r:昇降機が着いたら、何を言われても返事をしないでください。"]},
+{id:"x",x:1100,y:350,place:"昇降機前",need:["r"],lines:[
+"-:錆びた扉の向こうで、低い駆動音が止まった。",
+"y:全員、口を閉じてろ。返事はするな。",
+"-:扉が開く。灯りの中に、人影が一つ。その後ろに、小さな影がいくつか。",
+"x:よう、トワ、ガン、ミオ。……なんだ、誰も返事しないのか。",
+"x:新人がこの街にやってきたんだ。ここの説明をしてやってほしい。",
+"-:ヨミと、寸分違わない声だった。",
+"y:……おい、新人。俺はこっちだ。こっちだよな？",
+"-:第一章はここまで"]}
+];
+const $=i=>document.getElementById(i),world=$("world"),map=$("map");
+const state={};talks.forEach(k=>state[k.id]=0);
+try{Object.assign(state,JSON.parse(localStorage.getItem("daikakou")))}catch(e){}
+const save=()=>{try{localStorage.setItem("daikakou",JSON.stringify(state))}catch(e){}};
+const done=k=>state[k.id]>=k.lines.length;
+const open=k=>k.need.every(n=>done(talks.find(a=>a.id===n)));
+let px=0,py=0,vx=0,vy=0,raf,drag=null,cur=null;
+function move(x,y){
+  px=Math.min(0,Math.max(innerWidth-2200,x));py=Math.min(0,Math.max(innerHeight-2400,y));
+  world.style.transform=`translate3d(${px}px,${py}px,0)`;
+}
+const center=(x,y)=>move(innerWidth/2-x,innerHeight/2-y);
+function draw(){
+  world.innerHTML='<div class="place" style="left:1100px;top:250px">大架構（立入口）</div>';
+  talks.filter(open).forEach(k=>{
+    world.insertAdjacentHTML("beforeend",`<button class="pin ${done(k)?"done":"new"}" data-id="${k.id}" style="left:${k.x}px;top:${k.y}px" aria-label="${P[k.id][0]}"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-10 10-10s10 4 10 10z"/></svg></button><div class="place" style="left:${k.x}px;top:${k.y+46}px">${k.place}</div>`);
+  });
+  const n=talks.filter(k=>open(k)&&!done(k)).length;
+  $("next").textContent=n?`未読の相手へ（${n}人）`:"最初から遊ぶ";
+}
+// ドラッグ移動と慣性
+map.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary)return;
+  cancelAnimationFrame(raf);map.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:e.timeStamp,far:false,pin:e.target.closest(".pin")};vx=vy=0;
+});
+map.addEventListener("pointermove",e=>{
+  if(!drag||!e.isPrimary)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,dt=Math.max(8,e.timeStamp-drag.t);
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.far=true;
+  vx=dx/dt*16;vy=dy/dt*16;
+  Object.assign(drag,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+  move(px+dx,py+dy);
+});
+function end(e){
+  if(!drag||!e.isPrimary)return;
+  const d=drag;drag=null;
+  if(e.type==="pointerup"&&!d.far){if(d.pin)setTimeout(()=>start(d.pin.dataset.id),50);return}
+  if(e.timeStamp-d.t>80)return;
+  (function glide(){
+    vx*=.94;vy*=.94;move(px+vx,py+vy);
+    if(Math.abs(vx)+Math.abs(vy)>.3)raf=requestAnimationFrame(glide);
+  })();
+}
+map.addEventListener("pointerup",end);map.addEventListener("pointercancel",end);
+// 会話
+function add(line){
+  const k=line[0],text=line.slice(2);
+  let h;
+  if(k==="-")h=`<div class="sys">${text}</div>`;
+  else{
+    const me=k==="y",[name,c]=P[k],face=`<div class="face" style="background:${c}">${k==="y"?"ヨ":name.slice(-2,-1)}</div>`;
+    const body=`<div><div class="name">${name}</div><div class="msg">${text}</div></div>`;
+    h=`<div class="row ${me?"me":""}">${me?body+face:face+body}</div>`;
+  }
+  $("log").insertAdjacentHTML("beforeend",h);
+  $("log").scrollTop=$("log").scrollHeight;
+}
+function label(){$("go").textContent=done(cur)?"マップに戻る":"タップして次へ"}
+function start(id){
+  cur=talks.find(k=>k.id===id);
+  $("who").textContent=P[id][0];$("log").innerHTML="";$("talk").style.display="flex";
+  if(!state[id])state[id]=1;
+  cur.lines.slice(0,state[id]).forEach(add);label();
+}
+let last=0;
+function advance(){
+  if(Date.now()-last<250)return;last=Date.now();
+  if(!done(cur)){add(cur.lines[state[cur.id]++]);label();save()}
+}
+function close(){save();$("talk").style.display="none";draw()}
+$("log").onclick=advance;
+$("go").onclick=()=>done(cur)?close():advance();
+$("back").onclick=close;
+$("next").onclick=()=>{
+  cancelAnimationFrame(raf);
+  const k=talks.find(k=>open(k)&&!done(k));
+  if(k)center(k.x,k.y);else{talks.forEach(a=>state[a.id]=0);save();draw();center(1100,1250)}
+};
+["gesturestart","dblclick"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+addEventListener("resize",()=>move(px,py));
+draw();center(1110,1250);
+</script>
+</body>
+</html>
